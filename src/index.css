@@ -1,0 +1,187 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+  --font-sans: "Manrope", system-ui, -apple-system, sans-serif;
+
+  --color-cloud: #f7fafd;
+  --color-cloud-pure: #ffffff;
+  --color-sky-wash: #ebf5fe;
+  --color-sky-tint: #d6ecfc;
+  --color-sky-line: #cfe2f3;
+  --color-sky-mid: #38bdf8;
+  --color-sky-vivid: #0284c7;
+  --color-sky-deep: #0369a1;
+  --color-scarlet: #e63228;
+  --color-scarlet-deep: #c81e17;
+  --color-ink: #0c1829;
+  --color-slate-copy: #4b6079;
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  html {
+    background-color: #f7fafd;
+    color: #0c1829;
+    scroll-behavior: smooth;
+    scroll-padding-top: 84px;
+    font-family: var(--font-sans);
+    overflow-x: clip;
+  }
+
+  body {
+    background-color: #f7fafd;
+    color: #0c1829;
+    font-family: var(--font-sans);
+    font-weight: 400;
+    line-height: 1.65;
+    overflow-x: clip;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    line-height: 1.02;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 2px solid #0369a1;
+    outline-offset: 3px;
+  }
+}
+
+/* Bright daylight architectural drafting grid */
+.tech-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(2, 132, 199, 0.065) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(2, 132, 199, 0.065) 1px, transparent 1px);
+  background-size: 68px 68px;
+}
+
+/* Pointer-tracking sky-blue daylight spotlight surface */
+.spotlight-card {
+  position: relative;
+  --mx: 50%;
+  --my: 50%;
+}
+
+.spotlight-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  background: radial-gradient(
+    420px circle at var(--mx) var(--my),
+    rgba(56, 189, 248, 0.17),
+    transparent 65%
+  );
+  z-index: 1;
+}
+
+.spotlight-card:hover::before,
+.spotlight-card:focus-within::before {
+  opacity: 1;
+}
+
+/* Smooth kinetic marquee ribbon */
+@keyframes marqueeTrack {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marqueeTrack 32s linear infinite;
+}
+
+.marquee-shell:hover .marquee-track,
+.marquee-shell:focus-within .marquee-track {
+  animation-play-state: paused;
+}
+
+/* Subtle optical viewfinder scanline on hover */
+@keyframes opticalSweep {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.75;
+  }
+  80% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: translateY(420%);
+    opacity: 0;
+  }
+}
+
+.group:hover .optical-scanline {
+  animation: opticalSweep 1.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes scrollLinePulse {
+  0%,
+  100% {
+    transform: scaleX(1);
+    opacity: 0.9;
+  }
+  50% {
+    transform: scaleX(0.25);
+    opacity: 0.45;
+  }
+}
+
+.scroll-indicator-line {
+  transform-origin: left center;
+  animation: scrollLinePulse 2.6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  .marquee-track {
+    animation: none !important;
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .marquee-track [data-marquee-clone="true"] {
+    display: none;
+  }
+
+  .marquee-track > div {
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 0.65rem;
+    padding-right: 0;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TheAIpro — AI Creative Director, AI Filmmaker &amp; Digital Content Producer</title>
+<meta name="description" content="TheAIpro is an independent AI creative production brand: AI filmmaking, commercials, fashion films, UGC, creative direction and visual storytelling.">
+<meta property="og:title" content="TheAIpro — Independent AI Creative Production">
+<meta property="og:description" content="Creative direction, AI filmmaking and visual storytelling.">
+<meta property="og:type" content="website">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"TheAIpro","jobTitle":"AI Creative Director | AI Filmmaker | Digital Content Producer"}</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🎬%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0b0c;--bg2:#131315;--ink:#efece6;--mute:#8d8b86;--line:#26262a;--acc:#c9a66b;
+--sans:'Manrope',system-ui,sans-serif;--serif:'Instrument Serif',Georgia,serif;--pad:clamp(20px,5vw,72px);color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px;background:var(--bg)}
+body{background:var(--bg);color:var(--ink);font:300 clamp(15px,1.1vw,17px)/1.65 var(--sans);padding-top:env(safe-area-inset-top,0);padding-bottom:env(safe-area-inset-bottom,0);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+section{padding:clamp(72px,10vw,140px) var(--pad);border-top:1px solid var(--line)}
+.eyebrow{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--acc);margin-bottom:20px;font-weight:500}
+h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.02;letter-spacing:-.01em}
+h2{font-size:clamp(36px,6vw,84px);max-width:16ch;margin-bottom:28px}
+h3{font-size:clamp(22px,2.4vw,32px)}
+em{font-style:italic;color:var(--acc)}
+p.lead{color:var(--mute);max-width:56ch}
+.btn{display:inline-block;padding:15px 26px;border:1px solid var(--ink);font-size:11px;letter-spacing:.18em;text-transform:uppercase;font-weight:500;transition:.3s}
+.btn:hover{background:var(--ink);color:var(--bg)}
+.btn.solid{background:var(--ink);color:var(--bg)}.btn.solid:hover{background:var(--acc);border-color:var(--acc)}
+/* nav */
+header{position:fixed;inset:0 0 auto;z-index:50;display:flex;justify-content:space-between;align-items:center;padding:calc(18px + env(safe-area-inset-top,0px)) var(--pad) 18px;background:linear-gradient(var(--bg),transparent)}
+.logo{font-family:var(--serif);font-size:24px}.logo b{color:var(--acc);font-weight:400}
+nav{display:flex;gap:34px}
+nav a{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--mute);transition:.3s;padding:6px 0;border-bottom:1px solid transparent}
+nav a:hover,nav a.on{color:var(--ink);border-color:var(--acc)}
+.burger{display:none;font-size:11px;letter-spacing:.18em;text-transform:uppercase}
+@media(max-width:820px){.burger{display:block}
+nav{position:fixed;inset:0;background:var(--bg);flex-direction:column;justify-content:center;align-items:center;gap:26px;transform:translateY(-100%);transition:.5s;visibility:hidden}
+nav.open{transform:none;visibility:visible}nav a{font:400 38px var(--serif);text-transform:none;letter-spacing:0;color:var(--ink)}
+.burger{position:relative;z-index:60}}
+/* hero */
+#home{min-height:100svh;border:0;display:flex;flex-direction:column;justify-content:flex-end;position:relative;overflow:hidden;padding-top:140px}
+.hero-bg{position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse 60% 50% at 75% 30%,#2a2218 0%,transparent 70%),radial-gradient(ellipse 50% 60% at 10% 90%,#16161a 0%,transparent 70%),var(--bg)}
+.hero-bg video{width:100%;height:100%;object-fit:cover;opacity:.55}
+.hero-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 40%,var(--bg))}
+#home h1{font-size:clamp(52px,11vw,170px);max-width:12ch;margin-bottom:28px}
+.hero-foot{display:flex;flex-wrap:wrap;gap:32px;justify-content:space-between;align-items:flex-end}
+.ctas{display:flex;gap:14px;flex-wrap:wrap}
+.scroll{font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--mute);margin-top:48px;display:flex;align-items:center;gap:14px}
+.scroll i{width:48px;height:1px;background:var(--mute);display:block;transform-origin:left;animation:ln 2.4s infinite}
+@keyframes ln{50%{transform:scaleX(.2)}}
+/* media */
+.frame{position:relative;background:var(--bg2);overflow:hidden;aspect-ratio:var(--ar,16/9)}
+.frame img,.frame video{width:100%;height:100%;object-fit:cover;display:block;transition:transform .8s}
+.card:hover .frame img,.card:hover .frame video{transform:scale(1.04)}
+.ph{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:6px;padding:16px;color:var(--mute);font-size:11px;letter-spacing:.14em;text-transform:uppercase;background:repeating-linear-gradient(135deg,#131315 0 14px,#17171a 14px 28px)}
+.ph b{color:var(--acc);font-weight:500}
+.tag{position:absolute;top:12px;left:12px;font-size:10px;letter-spacing:.16em;text-transform:uppercase;background:rgba(11,11,12,.75);padding:5px 10px;display:flex;gap:7px;align-items:center;z-index:2}
+.tag.v::before{content:"";border:5px solid transparent;border-left:8px solid var(--acc);border-right:0}
+.pp{position:absolute;right:12px;bottom:12px;z-index:2;width:38px;height:38px;border-radius:50%;background:rgba(11,11,12,.75);display:grid;place-content:center;font-size:12px}
+/* work */
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:clamp(20px,3vw,44px);margin-top:56px}
+.card{text-align:left;display:block;width:100%}
+.card.f{grid-column:span 12}.card.w{grid-column:span 7}.card.s{grid-column:span 5}.card.t{grid-column:span 4}.card.h{grid-column:span 6}
+.meta{display:flex;justify-content:space-between;gap:16px;margin-top:16px;align-items:baseline}
+.meta small,.cat{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.card p{color:var(--mute);font-size:14px;margin-top:6px;max-width:48ch}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-top:32px}
+.filters button{padding:9px 16px;border:1px solid var(--line);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.filters button[aria-pressed=true]{border-color:var(--acc);color:var(--ink)}
+@media(max-width:820px){.card.w,.card.s,.card.t,.card.h{grid-column:span 12}}
+/* video categories */
+.cats{margin-top:56px;border-top:1px solid var(--line)}
+.cat-row{display:grid;grid-template-columns:60px 1.1fr 1.6fr;gap:28px;padding:36px 0;border-bottom:1px solid var(--line);transition:.4s}
+.cat-row:hover{padding-left:14px;background:linear-gradient(90deg,#17150f,transparent)}
+.cat-row .n{font-family:var(--serif);color:var(--acc);font-size:22px}
+.cat-row ul{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.cat-row li{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);border:1px solid var(--line);padding:4px 10px}
+.cat-row p{color:var(--mute)}.cat-row .go{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--acc);margin-top:14px;display:inline-block}
+@media(max-width:820px){.cat-row{grid-template-columns:1fr;gap:10px}}
+/* images */
+.gal{columns:3 260px;column-gap:20px;margin-top:40px}
+.gal button{display:block;width:100%;margin-bottom:20px;break-inside:avoid}
+/* process */
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin-top:56px;border-top:1px solid var(--line)}
+.step{padding:28px 22px 0 0;position:relative}
+.step::before{content:"";position:absolute;top:-4px;left:0;width:7px;height:7px;background:var(--acc);border-radius:50%}
+.step span{font-family:var(--serif);font-size:44px;color:var(--acc)}
+.step h3{font-size:20px;font-family:var(--sans);font-weight:500;margin:6px 0 10px}
+.step p{color:var(--mute);font-size:14px}
+@media(max-width:900px){.steps{grid-template-columns:1fr;border:0;border-left:1px solid var(--line);padding-left:26px}.step::before{left:-30px;top:34px}}
+/* services */
+.svc{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-top:56px}
+.svc a{background:var(--bg);padding:34px 28px 30px;display:flex;flex-direction:column;gap:12px;min-height:240px;transition:.4s}
+.svc a:hover{background:var(--bg2)}.svc a:hover .arr{transform:translateX(8px)}
+.svc .id{font-size:11px;letter-spacing:.2em;color:var(--acc)}
+.svc p{color:var(--mute);font-size:14px}.svc .arr{margin-top:auto;transition:.4s;color:var(--acc)}
+@media(max-width:900px){.svc{grid-template-columns:1fr}}
+/* about / contact */
+.two{display:grid;grid-template-columns:1fr 1.2fr;gap:clamp(30px,6vw,100px)}
+.two .copy p{margin-bottom:18px;color:#c8c5bf}.two .copy p:last-child{font:italic 26px/1.3 var(--serif);color:var(--ink)}
+@media(max-width:820px){.two{grid-template-columns:1fr}}
+.pillars{display:flex;gap:28px;flex-wrap:wrap;margin-top:36px;font:italic 28px var(--serif)}
+#contact h2{max-width:14ch;font-size:clamp(44px,8vw,120px)}
+.notice{border:1px dashed var(--line);padding:14px 18px;color:var(--mute);font-size:13px;margin-top:24px;max-width:60ch}
+footer{padding:28px var(--pad);border-top:1px solid var(--line);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;color:var(--mute);font-size:12px}
+/* case study + lightbox */
+dialog{border:0;background:var(--bg);color:var(--ink);width:min(1200px,100%);max-height:100svh;margin:auto;padding:0;overflow:auto}
+dialog::backdrop{background:rgba(0,0,0,.88)}
+.cs{padding:clamp(24px,4vw,56px)}
+.cs h2{font-size:clamp(34px,5vw,68px);max-width:none}
+.cs-sec{margin-top:40px;display:grid;grid-template-columns:200px 1fr;gap:24px;border-top:1px solid var(--line);padding-top:22px}
+.cs-sec h4{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--acc);font-weight:500}
+.cs-sec ul{padding-left:18px;color:var(--mute)}
+@media(max-width:700px){.cs-sec{grid-template-columns:1fr}}
+.x{position:sticky;top:0;float:right;z-index:5;padding:14px 20px;font-size:11px;letter-spacing:.2em;text-transform:uppercase;background:var(--bg)}
+.lb{background:#000;display:grid;place-items:center}.lb img{max-width:100%;max-height:92svh}
+/* reveal */
+.rv{opacity:0;transform:translateY(24px);transition:opacity .9s,transform .9s}.rv.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.rv{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<header>
+  <a href="#home" class="logo" aria-label="TheAIpro home">The<b>AI</b>pro</a>
+  <button class="burger" aria-expanded="false" aria-controls="nav">Menu</button>
+  <nav id="nav" aria-label="Primary">
+    <a href="#home">Home</a><a href="#work">Work</a><a href="#videos">AI Videos</a><a href="#services">Services</a><a href="#about">About</a><a href="#contact">Contact</a>
+  </nav>
+</header>
+
+<main>
+<section id="home">
+  <div class="hero-bg" id="heroBg"></div>
+  <div class="eyebrow">Independent AI Creative Production</div>
+  <h1>Imagining <em>beyond</em> the frame.</h1>
+  <div class="hero-foot">
+    <p class="lead">I create cinematic AI-powered films, compelling brand campaigns and digital experiences by combining creative direction, visual storytelling and emerging production technologies.</p>
+    <div class="ctas"><a class="btn solid" href="#work">Explore selected work</a><a class="btn" href="#contact">Let’s work together</a></div>
+  </div>
+  <div class="scroll"><i></i>Scroll</div>
+</section>
+
+<section id="work">
+  <div class="eyebrow">Selected Work</div>
+  <h2>Films, campaigns &amp; <em>worlds</em>.</h2>
+  <p class="lead">Think. Direct. Produce. Each project below opens into a case study covering the idea, the direction and the production behind it.</p>
+  <div class="filters" id="filters" role="group" aria-label="Filter projects"></div>
+  <div class="grid" id="grid"></div>
+</section>
+
+<section id="videos">
+  <div class="eyebrow">AI Video Production</div>
+  <h2>Ideas, taken all the way to <em>final cut</em>.</h2>
+  <p class="lead">From first concept through visual development, video generation, edit and delivery. Five disciplines, one production partner.</p>
+  <div class="cats" id="cats"></div>
+</section>
+
+<section id="images">
+  <div class="eyebrow">Visual Design &amp; Image Creation</div>
+  <h2>Stills with <em>intent</em>.</h2>
+  <p class="lead">Photorealistic imagery, product visualisation, fashion editorials, character design, advertising visuals, brand graphics and social designs.</p>
+  <div class="filters" id="imgFilters" role="group" aria-label="Filter images"></div>
+  <div class="gal" id="gal"></div>
+</section>
+
+<section id="process">
+  <div class="eyebrow">Process</div>
+  <h2>From imagination to <em>execution</em>.</h2>
+  <div class="steps">
+    <div class="step rv"><span>01</span><h3>Concept &amp; Strategy</h3><p>Understanding the objective, developing the idea, establishing visual direction and planning the story.</p></div>
+    <div class="step rv"><span>02</span><h3>Visual Development</h3><p>Characters, environments, storyboards, references, compositions and production assets.</p></div>
+    <div class="step rv"><span>03</span><h3>AI Production</h3><p>Image and video generation with attention to consistency, camera movement, lighting and performance.</p></div>
+    <div class="step rv"><span>04</span><h3>Post-Production</h3><p>Editing, sequencing, sound design, dialogue refinement, pacing and visual polish.</p></div>
+    <div class="step rv"><span>05</span><h3>Final Delivery</h3><p>Finished assets prepared for campaigns, digital platforms, social media and brand communication.</p></div>
+  </div>
+</section>
+
+<section id="services">
+  <div class="eyebrow">Services</div>
+  <h2>A creative production <em>partner</em>.</h2>
+  <div class="svc" id="svc"></div>
+</section>
+
+<section id="about">
+  <div class="two">
+    <div><div class="eyebrow">About</div><h2>Think. Direct. <em>Produce.</em></h2>
+      <div class="pillars"><span>I can think.</span><span>I can direct.</span><span>I can produce.</span></div></div>
+    <div class="copy rv">
+      <p>I’m a multidisciplinary creative professional working at the intersection of artificial intelligence, storytelling and visual communication.</p>
+      <p>My work combines creative direction, visual design and emerging AI production technologies to develop content that goes beyond conventional digital imagery.</p>
+      <p>From cinematic AI films and brand campaigns to character-driven storytelling and visual identities, I approach every project with an emphasis on creative thinking, visual consistency and purposeful execution.</p>
+      <p>I believe the value of AI isn’t simply in what it can generate, but in what a creative mind can make possible with it.</p>
+    </div>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="eyebrow">Contact</div>
+  <h2>Have an idea worth bringing to <em>life</em>?</h2>
+  <p class="lead">Whether you’re developing a brand campaign, producing a cinematic AI film or looking for fresh creative direction, let’s make something remarkable.</p>
+  <div class="ctas" id="contactCtas" style="margin-top:36px"></div>
+</section>
+</main>
+<footer><span>© <span id="yr"></span> TheAIpro</span><span>AI Creative Director · AI Filmmaker · Digital Content Producer</span></footer>
+
+<dialog id="dlg"></dialog>
+
+<script>
+/* =====================================================================
+   CONTENT — edit this block only. Leave a field null/empty and the layout
+   adapts (a labelled placeholder shows where media is still needed).
+   Placeholders below are NOT real projects: replace each with your own.
+   ===================================================================== */
+const SITE = {
+  heroVideo: "assets/hero.mp4",   // e.g. "assets/hero.mp4"
+  heroPoster: "assets/posters/hero.jpg",  // e.g. "assets/hero.jpg"
+};
+const CONTACT = {
+  email: "dbsuagain@gmail.com",
+  links: [
+    {label:"Instagram", url:"https://www.instagram.com/theaipro_"},
+    {label:"TikTok", url:"https://www.tiktok.com/@theaipro_"}
+  ],
+};
+const CATEGORIES = [
+  {id:"commercials", n:"01", title:"AI Commercials & Brand Advertising",
+   text:"An advertising idea developed through visual development, video production and final delivery.",
+   tags:["Campaigns","Product films","Surreal concepts","Social ads"]},
+  {id:"fashion", n:"02", title:"AI Fashion Films & Luxury Campaigns",
+   text:"Editorials, virtual runway and product-focused films with attention to camera movement, lens aesthetics, lighting, model consistency and garment preservation.",
+   tags:["Editorials","Runway","Garment focus","Fashion cinematography"]},
+  {id:"storytelling", n:"03", title:"AI Cinematic Storytelling & Filmmaking",
+   text:"Multi-scene narratives with story development, screenwriting, scene planning, acting direction and visual continuity.",
+   tags:["Short films","Character-driven","Dialogue scenes","Cinematic edit"]},
+  {id:"ugc", n:"04", title:"AI UGC & Virtual Influencers",
+   text:"Consistent AI identities with natural expression, realistic dialogue, voice direction and product integration.",
+   tags:["Talking-head","Product demos","Lifestyle","Virtual personalities"]},
+  {id:"social", n:"05", title:"AI Social Media Content",
+   text:"Short-form vertical videos, Reels, TikTok content and story-based campaign creatives.",
+   tags:["Reels","TikTok","Vertical","Ad creatives"]},
+];
+/* PROJECT SCHEMA: id, title, category(id from CATEGORIES or "image"), type("video"|"image"),
+   description, thumbnail, video, poster, aspect("16/9","9/16","1/1"...), year, role[], tools[],
+   concept, direction, process[], gallery[], featured, layout("f"|"w"|"s"|"t") */
+const PROJECTS = [
+ {
+  "id": "my-movie-3",
+  "title": "My Movie 3",
+  "category": "storytelling",
+  "type": "video",
+  "aspect": "16/9",
+  "layout": "f",
+  "description": "Cinematic night scene with multiple characters, built as a multi-shot AI sequence.",
+  "thumbnail": "assets/posters/my-movie-3.jpg",
+  "poster": "assets/posters/my-movie-3.jpg",
+  "video": "assets/my-movie-3.mp4",
+  "role": [],
+  "tools": [],
+  "featured": true
+ },
+ {
+  "id": "high-fashion",
+  "title": "High Fashion Runway",
+  "category": "fashion",
+  "type": "video",
+  "aspect": "9/16",
+  "layout": "t",
+  "description": "Runway presentation with a consistent model and garment.",
+  "thumbnail": "assets/posters/high-fashion.jpg",
+  "poster": "assets/posters/high-fashion.jpg",
+  "video": "assets/high-fashion.mp4",
+  "role": [],
+  "tools": [],
+  "featured": false
+ },
+ {
+  "id": "eediot-wrld-final",
+  "title": "EEDIOT WRLD",
+  "category": "fashion",
+  "type": "video",
+  "aspect": "9/16",
+  "layout": "t",
+  "description": "Product-focused fashion film featuring a graphic hoodie.",
+  "thumbnail": "assets/posters/eediot-wrld-final.jpg",
+  "poster": "assets/posters/eediot-wrld-final.jpg",
+  "video": "assets/eediot-wrld-final.mp4",
+  "role": [],
+  "tools": [],
+  "featured": false
+ },
+ {
+  "id": "hadez-1",
+  "title": "Hadez",
+  "category": "fashion",
+  "type": "video",
+  "aspect": "9/16",
+  "layout": "t",
+  "description": "Graphic tee presented in a short model-led product film.",
+  "thumbnail": "assets/posters/hadez-1.jpg",
+  "poster": "assets/posters/hadez-1.jpg",
+  "video": "assets/hadez-1.mp4",
+  "role": [],
+  "tools": [],
+  "featured": false
+ },
+ {
+  "id": "my-cartoon",
+  "title": "My Cartoon",
+  "category": "storytelling",
+  "type": "video",
+  "aspect": "16/9",
+  "layout": "h",
+  "description": "Animated cinematic short with character-led storytelling.",
+  "thumbnail": "assets/posters/my-cartoon.jpg",
+  "poster": "assets/posters/my-cartoon.jpg",
+  "video": "assets/my-cartoon.mp4",
+  "role": [],
+  "tools": [],
+  "featured": false
+ },
+ {
+  "id": "living-room-scene",
+  "title": "Living Room Scene",
+  "category": "storytelling",
+  "type": "video",
+  "aspect": "16/9",
+  "layout": "h",
+  "description": "Dialogue-driven scene between characters in a single interior.",
+  "thumbnail": "assets/posters/living-room-scene.jpg",
+  "poster": "assets/posters/living-room-scene.jpg",
+  "video": "assets/living-room-scene.mp4",
+  "role": [],
+  "tools": [],
+  "featured": false
+ },
+ {
+  "id": "bubio-ai",
+  "title": "BUBIO AI",
+  "category": "commercials",
+  "type": "video",
+  "aspect": "16/9",
+  "layout": "h",
+  "description": "Illustrated creative-studio concept film.",
+  "thumbnail": "assets/posters/bubio-ai.jpg",
+  "poster": "assets/posters/bubio-ai.jpg",
+  "video": "assets/bubio-ai.mp4",
+  "role": [],
+  "tools": [],
+  "featured": false
+ },
+ {
+  "id": "healthcare-ai",
+  "title": "Healthcare AI",
+  "category": "commercials",
+  "type": "video",
+  "aspect": "16/9",
+  "layout": "h",
+  "description": "Presenter-led brand video set in a studio interview environment.",
+  "thumbnail": "assets/posters/healthcare-ai.jpg",
+  "poster": "assets/posters/healthcare-ai.jpg",
+  "video": "assets/healthcare-ai.mp4",
+  "role": [],
+  "tools": [],
+  "featured": false
+ },
+ {
+  "id": "akolisa-crane-limited",
+  "title": "Akolisa Crane Limited",
+  "category": "commercials",
+  "type": "video",
+  "aspect": "9/16",
+  "layout": "t",
+  "description": "Presenter-led vertical brand video with on-screen messaging.",
+  "thumbnail": "assets/posters/akolisa-crane-limited.jpg",
+  "poster": "assets/posters/akolisa-crane-limited.jpg",
+  "video": "assets/akolisa-crane-limited.mp4",
+  "role": [],
+  "tools": [],
+  "featured": false
+ },
+ {
+  "id": "0424-9-16",
+  "title": "Podcast Talking Head",
+  "category": "ugc",
+  "type": "video",
+  "aspect": "9/16",
+  "layout": "t",
+  "description": "Talking-head video with a consistent AI presenter.",
+  "thumbnail": "assets/posters/0424-9-16.jpg",
+  "poster": "assets/posters/0424-9-16.jpg",
+  "video": "assets/0424-9-16.mp4",
+  "role": [],
+  "tools": [],
+  "featured": false
+ },
+ {
+  "id": "book-ads-video",
+  "title": "Book Ad",
+  "category": "ugc",
+  "type": "video",
+  "aspect": "9/16",
+  "layout": "t",
+  "description": "Presenter-led book advertisement in a warm studio setting.",
+  "thumbnail": "assets/posters/book-ads-video.jpg",
+  "poster": "assets/posters/book-ads-video.jpg",
+  "video": "assets/book-ads-video.mp4",
+  "role": [],
+  "tools": [],
+  "featured": false
+ },
+ {
+  "id": "book-ads-2",
+  "title": "Book Ad II",
+  "category": "ugc",
+  "type": "video",
+  "aspect": "9/16",
+  "layout": "t",
+  "description": "Second presenter-led book advertisement.",
+  "thumbnail": "assets/posters/book-ads-2.jpg",
+  "poster": "assets/posters/book-ads-2.jpg",
+  "video": "assets/book-ads-2.mp4",
+  "role": [],
+  "tools": [],
+  "featured": false
+ },
+ {
+  "id": "china-travel-vlog",
+  "title": "China Travel Vlog",
+  "category": "social",
+  "type": "video",
+  "aspect": "9/16",
+  "layout": "t",
+  "description": "Short-form vertical travel content with bold title treatment.",
+  "thumbnail": "assets/posters/china-travel-vlog.jpg",
+  "poster": "assets/posters/china-travel-vlog.jpg",
+  "video": "assets/china-travel-vlog.mp4",
+  "role": [],
+  "tools": [],
+  "featured": false
+ },
+ {
+  "id": "gym",
+  "title": "Gym",
+  "category": "social",
+  "type": "video",
+  "aspect": "9/16",
+  "layout": "t",
+  "description": "Short vertical lifestyle clip.",
+  "thumbnail": "assets/posters/gym.jpg",
+  "poster": "assets/posters/gym.jpg",
+  "video": "assets/gym.mp4",
+  "role": [],
+  "tools": [],
+  "featured": false
+ }
+];
+const IMAGES = []; // {src, alt, category, aspect} — section hides while empty
+const SERVICES = [
+  ["AI Commercial & Advertisement Production","Concept to finished spot for brands and products."],
+  ["AI Fashion Films & Product Campaigns","Cinematic fashion visuals with model and garment consistency."],
+  ["AI Cinematic Storytelling","Scripted, multi-scene films with direction and continuity."],
+  ["AI UGC & Virtual Influencer Content","Consistent AI personalities for social and product content."],
+  ["AI Character Development & Consistency","Characters and worlds that hold across every scene."],
+  ["Creative Direction & Concept Development","Ideas, visual direction and storytelling strategy."],
+  ["AI Image Generation & Visual Production","Photorealistic and stylised imagery for campaigns."],
+  ["Graphic Design & Visual Communication","Flyers, brand graphics and social designs."],
+  ["Social Media Content Strategy","Content planning built around the platform and the story."],
+];
+
+/* ---------- helpers ---------- */
+const $ = (s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc = s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const catName = id=>(CATEGORIES.find(c=>c.id===id)||{title:"Visual"}).title;
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* media: playable video if a file exists, poster/thumbnail otherwise, labelled placeholder if neither */
+function mediaFrame(p,{controls=false}={}){
+  const still = p.poster||p.thumbnail;
+  let inner = "";
+  if(p.video){
+    inner = `<video data-src="${esc(p.video)}" ${still?`poster="${esc(still)}"`:""} muted loop playsinline preload="none" ${controls?"controls":""} aria-label="${esc(p.title)}"></video>`;
+  } else if(still){
+    inner = `<img src="${esc(still)}" alt="${esc(p.title)}" loading="lazy" decoding="async">`;
+  } else {
+    inner = `<div class="ph"><b>Asset needed</b>${p.type==="video"?"video + poster":"image"}</div>`;
+  }
+  const tag = p.type==="video" ? `<span class="tag v">Film</span>` : `<span class="tag">Still</span>`;
+  return `<div class="frame" style="--ar:${esc(p.aspect||"16/9")}">${tag}${inner}${p.video&&!controls?'<span class="pp" aria-hidden="true">▶</span>':""}</div>`;
+}
+/* lazy-load videos only when near the viewport; preview plays muted on hover/focus */
+const vio = new IntersectionObserver(es=>es.forEach(e=>{
+  if(e.isIntersecting){const v=e.target; if(v.dataset.src){v.src=v.dataset.src; v.removeAttribute("data-src"); v.addEventListener("error",()=>{v.replaceWith(Object.assign(document.createElement("div"),{className:"ph",innerHTML:"<b>Video unavailable</b>check file path"}))},{once:true});} vio.unobserve(v);}
+}),{rootMargin:"300px"});
+function hookVideos(root=document){ $$("video[data-src]",root).forEach(v=>vio.observe(v)); }
+document.addEventListener("pointerover",e=>{const c=e.target.closest(".card");const v=c&&$("video",c);if(v&&!reduce&&v.src)v.play().catch(()=>{})});
+document.addEventListener("pointerout",e=>{const c=e.target.closest(".card");const v=c&&$("video",c);if(v&&!c.contains(e.relatedTarget))v.pause()});
+
+/* ---------- hero ---------- */
+(function(){
+  const bg=$("#heroBg");
+  if(SITE.heroVideo && !reduce){
+    bg.innerHTML=`<video src="${esc(SITE.heroVideo)}" ${SITE.heroPoster?`poster="${esc(SITE.heroPoster)}"`:""} autoplay muted loop playsinline preload="metadata" aria-hidden="true"></video>`;
+  } else if(SITE.heroPoster){ bg.innerHTML=`<img src="${esc(SITE.heroPoster)}" alt="" style="width:100%;height:100%;object-fit:cover;opacity:.5">`; }
+})();
+
+/* ---------- work grid ---------- */
+let activeCat="all";
+function renderWork(){
+  const list=PROJECTS.filter(p=>activeCat==="all"||p.category===activeCat);
+  $("#grid").innerHTML=list.map(p=>`
+    <button class="card ${p.layout||"w"}" data-id="${esc(p.id)}" aria-label="Open case study: ${esc(p.title)}">
+      ${mediaFrame(p)}
+      <div class="meta"><h3>${esc(p.title)}</h3><small>${esc(catName(p.category).split(" ").slice(1,3).join(" "))}</small></div>
+      <p>${esc(p.description)}</p>
+    </button>`).join("");
+  hookVideos($("#grid"));
+}
+$("#filters").innerHTML=[["all","All"],...CATEGORIES.map(c=>[c.id,c.title.replace(/^AI /,"").split(" & ")[0]])]
+  .map(([id,l],i)=>`<button aria-pressed="${i===0}" data-cat="${id}">${esc(l)}</button>`).join("");
+$("#filters").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;activeCat=b.dataset.cat;
+  $$("#filters button").forEach(x=>x.setAttribute("aria-pressed",x===b));renderWork();});
+$("#grid").addEventListener("click",e=>{const c=e.target.closest(".card");if(c)openCase(c.dataset.id)});
+
+/* ---------- video categories ---------- */
+$("#cats").innerHTML=CATEGORIES.map(c=>`
+  <div class="cat-row rv"><span class="n">${c.n}</span>
+    <h3>${esc(c.title)}</h3>
+    <div><p>${esc(c.text)}</p><ul>${c.tags.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>
+    <a class="go" href="#work" data-filter="${c.id}">View projects →</a></div></div>`).join("");
+$("#cats").addEventListener("click",e=>{const a=e.target.closest("[data-filter]");if(!a)return;
+  activeCat=a.dataset.filter;$$("#filters button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.cat===activeCat));renderWork();});
+
+/* ---------- image gallery + lightbox ---------- */
+let imgCat="all";
+function renderImgs(){
+  $("#gal").innerHTML=IMAGES.filter(i=>imgCat==="all"||i.category===imgCat).map((i,n)=>`
+    <button class="card" data-i="${IMAGES.indexOf(i)}" aria-label="Enlarge: ${esc(i.alt)}">
+      <div class="frame" style="--ar:${esc(i.aspect||"1/1")}"><span class="tag">${esc(i.category)}</span>
+      ${i.src?`<img src="${esc(i.src)}" alt="${esc(i.alt)}" loading="lazy" decoding="async">`:`<div class="ph"><b>Asset needed</b>image</div>`}</div></button>`).join("");
+}
+const imgCats=[...new Set(IMAGES.map(i=>i.category))];
+$("#imgFilters").innerHTML=["all",...imgCats].map((c,i)=>`<button aria-pressed="${i===0}" data-c="${esc(c)}">${c==="all"?"All":esc(c)}</button>`).join("");
+$("#imgFilters").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;imgCat=b.dataset.c;
+  $$("#imgFilters button").forEach(x=>x.setAttribute("aria-pressed",x===b));renderImgs();});
+$("#gal").addEventListener("click",e=>{const b=e.target.closest("[data-i]");if(!b)return;const i=IMAGES[b.dataset.i];if(!i.src)return;
+  dlg.className="lb";dlg.innerHTML=`<button class="x" data-close>Close ✕</button><img src="${esc(i.src)}" alt="${esc(i.alt)}">`;dlg.showModal();});
+
+/* ---------- case study (sections render only when data exists) ---------- */
+const dlg=$("#dlg");
+function sec(label,body){return body?`<div class="cs-sec"><h4>${label}</h4><div>${body}</div></div>`:"";}
+const ul=a=>a&&a.length?`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:"";
+function openCase(id){
+  const i=PROJECTS.findIndex(p=>p.id===id), p=PROJECTS[i], nx=PROJECTS[(i+1)%PROJECTS.length];
+  dlg.className="";
+  dlg.innerHTML=`<button class="x" data-close>Close ✕</button><article class="cs">
+    <div class="eyebrow">${esc(catName(p.category))}${p.year?` · ${esc(p.year)}`:""}</div>
+    <h2>${esc(p.title)}</h2><p class="lead" style="margin-bottom:32px">${esc(p.description)}</p>
+    ${mediaFrame(p,{controls:true})}
+    ${sec("The Concept",p.concept?`<p>${esc(p.concept)}</p>`:"")}
+    ${sec("Creative Direction",p.direction?`<p>${esc(p.direction)}</p>`:"")}
+    ${sec("My Contributions",ul(p.role))}
+    ${sec("Production Process",p.process&&p.process.length?`<ol>${p.process.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>`:"")}
+    ${sec("Tools & Technology",ul(p.tools))}
+    ${sec("Final Output",p.gallery&&p.gallery.length?p.gallery.map(g=>`<img src="${esc(g)}" alt="${esc(p.title)} frame" loading="lazy" style="width:100%;margin-bottom:12px">`).join(""):"")}
+    <div class="cs-sec"><h4>Next Project</h4><button class="btn" data-next="${esc(nx.id)}">${esc(nx.title)} →</button></div>
+  </article>`;
+  dlg.showModal(); hookVideos(dlg);
+  const v=$("video",dlg); if(v){v.muted=false;v.controls=true;}
+}
+dlg.addEventListener("click",e=>{
+  if(e.target.closest("[data-close]")||e.target===dlg){dlg.close()}
+  const n=e.target.closest("[data-next]"); if(n){dlg.scrollTo(0,0);openCase(n.dataset.next)}
+});
+dlg.addEventListener("close",()=>$$("video",dlg).forEach(v=>v.pause()));
+
+/* ---------- services ---------- */
+$("#svc").innerHTML=SERVICES.map(([t,d],i)=>`<a href="#contact" class="rv"><span class="id">${String(i+1).padStart(2,"0")}</span><h3>${esc(t)}</h3><p>${esc(d)}</p><span class="arr">Enquire →</span></a>`).join("");
+
+/* ---------- contact (only real details render) ---------- */
+(function(){
+  const box=$("#contactCtas"); let h="";
+  if(CONTACT.email) h+=`<a class="btn solid" href="mailto:${esc(CONTACT.email)}">Start a conversation</a>`;
+  (CONTACT.links||[]).forEach(l=>h+=`<a class="btn" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`);
+  box.innerHTML=h||"";
+  if(!h) box.insertAdjacentHTML("afterend",`<div class="notice">Contact details not set yet. Add your email and social links to the CONTACT block at the top of the script.</div>`);
+})();
+
+/* ---------- nav, active state, reveal ---------- */
+const burger=$(".burger"),nav=$("#nav");
+burger.addEventListener("click",()=>{const o=nav.classList.toggle("open");burger.setAttribute("aria-expanded",o);burger.textContent=o?"Close":"Menu"});
+nav.addEventListener("click",e=>{if(e.target.matches("a")){nav.classList.remove("open");burger.setAttribute("aria-expanded","false");burger.textContent="Menu"}});
+const spy=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)$$("nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+e.target.id))}),{rootMargin:"-45% 0px -50% 0px"});
+$$("main section").forEach(s=>spy.observe(s));
+const rvo=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");rvo.unobserve(e.target)}}),{threshold:.12});
+$$(".rv").forEach(el=>rvo.observe(el));
+$("#yr").textContent=new Date().getFullYear();
+renderWork(); renderImgs(); if(!IMAGES.length) $("#images").remove();
+</script>
+</body>
+</html>
