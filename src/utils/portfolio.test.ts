@@ -34,11 +34,15 @@ test('data integrity matches requirements without invented tools or extra contac
   }
 });
 
-test('every configured hero and project video and poster file exists in public/', () => {
+test('every configured hero and project video and poster file exists in public/ with relative paths', () => {
   const publicRoot = path.resolve(process.cwd(), 'public');
   const checkAsset = (assetPath: string | undefined, label: string) => {
     assert.ok(assetPath, `${label} path must be defined`);
-    const resolved = path.join(publicRoot, assetPath.replace(/^\/+/, ''));
+    assert.ok(
+      !assetPath.startsWith('/'),
+      `${label} should be a relative path (no leading '/') for GitHub Pages compatibility`,
+    );
+    const resolved = path.join(publicRoot, assetPath);
     assert.ok(fs.existsSync(resolved), `Missing asset for ${label}: ${resolved}`);
     assert.ok(fs.statSync(resolved).size > 1024, `Asset for ${label} is unexpectedly empty`);
   };
