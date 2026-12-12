@@ -48,7 +48,6 @@ export function CaseStudyModal({
     };
   }, [isOpen]);
 
-  // Allow Left/Right arrow navigation between case studies when focus is not inside <video>
   useEffect(() => {
     if (!project) return;
     const onArrowNav = (event: KeyboardEvent) => {
@@ -87,42 +86,24 @@ export function CaseStudyModal({
           onClose();
         }
       }}
-      className="fixed inset-0 z-[70] flex items-center justify-center bg-[#0c1829]/75 p-0 sm:p-6 lg:p-10"
+      className="fixed inset-0 z-[70] flex items-center justify-center bg-[var(--surface-cinema)]/80 p-0 sm:p-6 lg:p-10"
     >
       <div
         ref={scrollContainerRef}
-        className="relative h-full sm:h-auto sm:max-h-[92svh] w-full max-w-[1160px] overflow-y-auto bg-[#ffffff] border-0 sm:border border-[#cfe2f3] shadow-[0_32px_80px_-24px_rgba(12,24,41,0.45)]"
+        className="relative h-full sm:h-auto sm:max-h-[92svh] w-full max-w-[1160px] overflow-y-auto bg-[var(--surface)] border-0 sm:border border-[var(--line)] shadow-[0_24px_64px_-24px_rgba(11,22,36,0.45)]"
       >
-        {/* Sticky modal header bar */}
-        <div className="sticky top-0 z-20 flex items-center justify-between gap-4 border-b border-[#cfe2f3] bg-[#f7fafd] px-5 sm:px-10 py-4">
-          <div className="flex items-center gap-2 text-[11px] font-semibold tracking-[0.18em] uppercase text-[#0369a1] truncate">
-            <span aria-hidden="true" className="h-[2px] w-3 bg-[#e63228] shrink-0" />
-            <span className="truncate">{category?.title ?? 'Selected Work'}</span>
+        <div className="sticky top-0 z-20 flex items-center justify-between gap-4 border-b border-[var(--line)] bg-[var(--bg)] px-5 sm:px-10 py-3.5">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-[0.8125rem] font-medium text-[var(--text-muted)] min-w-0">
+            <span className="font-semibold text-[var(--accent)] truncate">
+              {category?.title ?? 'Selected work'}
+            </span>
             {projectIndex >= 0 && (
-              <>
-                <span aria-hidden="true" className="text-[#738aa3]">
-                  ·
-                </span>
-                <span className="tabular-nums text-[#4b6079]">
-                  {String(projectIndex + 1).padStart(2, '0')} /{' '}
-                  {String(allProjects.length).padStart(2, '0')}
-                </span>
-              </>
+              <span className="tabular-nums">
+                {projectIndex + 1} of {allProjects.length}
+              </span>
             )}
-            {project.year && (
-              <>
-                <span aria-hidden="true" className="text-[#738aa3]">
-                  ·
-                </span>
-                <span className="tabular-nums text-[#4b6079]">{project.year}</span>
-              </>
-            )}
-            <span aria-hidden="true" className="text-[#738aa3]">
-              ·
-            </span>
-            <span className="tabular-nums text-[#4b6079]">
-              {formatAspectLabel(project.aspect)}
-            </span>
+            {project.year && <span className="tabular-nums">{project.year}</span>}
+            <span className="tabular-nums">{formatAspectLabel(project.aspect)}</span>
           </div>
 
           <button
@@ -130,55 +111,52 @@ export function CaseStudyModal({
             type="button"
             onClick={onClose}
             aria-label="Close case study"
-            className="inline-flex min-h-[44px] items-center gap-2 border border-[#cfe2f3] bg-[#ffffff] px-4 py-2 text-[11px] font-semibold tracking-[0.18em] uppercase text-[#0c1829] whitespace-nowrap shrink-0 transition-colors hover:border-[#c81e17] hover:text-[#c81e17]"
+            className="inline-flex min-h-[44px] items-center gap-2 border border-[var(--line)] bg-[var(--surface)] px-4 py-2 text-[0.875rem] font-medium text-[var(--text)] whitespace-nowrap shrink-0 transition-colors hover:border-[var(--mark)] hover:text-[var(--mark)]"
           >
             <span>Close</span>
-            <X className="h-3.5 w-3.5" aria-hidden="true" />
+            <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
 
-        {/* Case study body */}
         <article className="px-5 sm:px-10 lg:px-14 py-8 sm:py-12">
           <h2
             id="case-study-title"
-            className="font-serif text-[clamp(34px,5vw,66px)] leading-[1.02] text-[#0c1829]"
+            className="font-serif text-[clamp(2.125rem,4.5vw,4rem)] leading-[1.06] text-[var(--text)]"
           >
             {project.title}
           </h2>
-          <p className="mt-4 max-w-[58ch] text-[15px] sm:text-[17px] leading-[1.68] text-[#4b6079]">
+          <p className="mt-4 max-w-[58ch] text-[1rem] sm:text-[1.0625rem] leading-[1.68] text-[var(--text-muted)]">
             {project.description}
           </p>
 
-          {/* Playable Video Player with Controls & Graceful Fallback */}
           <div className="mt-8">
             <ProjectMedia project={project} mode="case-study" />
           </div>
 
-          {/* Conditional Editorial Case Study Sections (render ONLY when populated) */}
           {visible.concept && (
-            <div className="mt-10 grid grid-cols-1 md:grid-cols-[200px_1fr] gap-4 md:gap-8 border-t border-[#cfe2f3] pt-7">
-              <h3 className="font-sans text-[11px] font-semibold tracking-[0.2em] uppercase text-[#0369a1]">
-                The Concept
+            <div className="mt-10 grid grid-cols-1 md:grid-cols-[200px_1fr] gap-4 md:gap-8 border-t border-[var(--line)] pt-7">
+              <h3 className="font-sans text-[0.875rem] font-semibold text-[var(--accent)]">
+                Concept
               </h3>
-              <p className="text-[15px] leading-[1.72] text-[#243b53]">{project.concept}</p>
+              <p className="text-[1rem] leading-[1.7] text-[var(--text)]">{project.concept}</p>
             </div>
           )}
 
           {visible.direction && (
-            <div className="mt-10 grid grid-cols-1 md:grid-cols-[200px_1fr] gap-4 md:gap-8 border-t border-[#cfe2f3] pt-7">
-              <h3 className="font-sans text-[11px] font-semibold tracking-[0.2em] uppercase text-[#0369a1]">
-                Creative Direction
+            <div className="mt-10 grid grid-cols-1 md:grid-cols-[200px_1fr] gap-4 md:gap-8 border-t border-[var(--line)] pt-7">
+              <h3 className="font-sans text-[0.875rem] font-semibold text-[var(--accent)]">
+                Creative direction
               </h3>
-              <p className="text-[15px] leading-[1.72] text-[#243b53]">{project.direction}</p>
+              <p className="text-[1rem] leading-[1.7] text-[var(--text)]">{project.direction}</p>
             </div>
           )}
 
           {visible.role && (
-            <div className="mt-10 grid grid-cols-1 md:grid-cols-[200px_1fr] gap-4 md:gap-8 border-t border-[#cfe2f3] pt-7">
-              <h3 className="font-sans text-[11px] font-semibold tracking-[0.2em] uppercase text-[#0369a1]">
-                My Contributions
+            <div className="mt-10 grid grid-cols-1 md:grid-cols-[200px_1fr] gap-4 md:gap-8 border-t border-[var(--line)] pt-7">
+              <h3 className="font-sans text-[0.875rem] font-semibold text-[var(--accent)]">
+                My contributions
               </h3>
-              <ul className="space-y-2 text-[15px] text-[#243b53]">
+              <ul className="space-y-2 text-[1rem] text-[var(--text)]">
                 {project.role.map((item) => (
                   <li key={item}>{item}</li>
                 ))}
@@ -187,15 +165,15 @@ export function CaseStudyModal({
           )}
 
           {visible.process && project.process && (
-            <div className="mt-10 grid grid-cols-1 md:grid-cols-[200px_1fr] gap-4 md:gap-8 border-t border-[#cfe2f3] pt-7">
-              <h3 className="font-sans text-[11px] font-semibold tracking-[0.2em] uppercase text-[#0369a1]">
-                Production Process
+            <div className="mt-10 grid grid-cols-1 md:grid-cols-[200px_1fr] gap-4 md:gap-8 border-t border-[var(--line)] pt-7">
+              <h3 className="font-sans text-[0.875rem] font-semibold text-[var(--accent)]">
+                Production process
               </h3>
-              <ol className="space-y-3 text-[15px] text-[#243b53]">
+              <ol className="space-y-3 text-[1rem] text-[var(--text)]">
                 {project.process.map((step, index) => (
                   <li key={`${step}-${index}`} className="flex gap-4">
-                    <span className="font-serif text-[20px] leading-none text-[#0369a1] tabular-nums">
-                      {String(index + 1).padStart(2, '0')}
+                    <span className="font-serif text-[1.25rem] leading-none text-[var(--accent)] tabular-nums">
+                      {index + 1}
                     </span>
                     <span>{step}</span>
                   </li>
@@ -205,18 +183,18 @@ export function CaseStudyModal({
           )}
 
           {visible.tools && (
-            <div className="mt-10 grid grid-cols-1 md:grid-cols-[200px_1fr] gap-4 md:gap-8 border-t border-[#cfe2f3] pt-7">
-              <h3 className="font-sans text-[11px] font-semibold tracking-[0.2em] uppercase text-[#0369a1]">
-                Tools &amp; Technology
+            <div className="mt-10 grid grid-cols-1 md:grid-cols-[200px_1fr] gap-4 md:gap-8 border-t border-[var(--line)] pt-7">
+              <h3 className="font-sans text-[0.875rem] font-semibold text-[var(--accent)]">
+                Tools &amp; technology
               </h3>
-              <p className="text-[15px] text-[#243b53]">{project.tools.join(' · ')}</p>
+              <p className="text-[1rem] text-[var(--text)]">{project.tools.join(', ')}</p>
             </div>
           )}
 
           {visible.gallery && project.gallery && (
-            <div className="mt-10 grid grid-cols-1 md:grid-cols-[200px_1fr] gap-4 md:gap-8 border-t border-[#cfe2f3] pt-7">
-              <h3 className="font-sans text-[11px] font-semibold tracking-[0.2em] uppercase text-[#0369a1]">
-                Final Output
+            <div className="mt-10 grid grid-cols-1 md:grid-cols-[200px_1fr] gap-4 md:gap-8 border-t border-[var(--line)] pt-7">
+              <h3 className="font-sans text-[0.875rem] font-semibold text-[var(--accent)]">
+                Final output
               </h3>
               <div className="space-y-4">
                 {project.gallery.map((src, index) => (
@@ -224,28 +202,29 @@ export function CaseStudyModal({
                     key={`${src}-${index}`}
                     src={src}
                     alt={`${project.title} frame ${index + 1}`}
+                    width={1280}
+                    height={720}
                     loading="lazy"
+                    decoding="async"
                     referrerPolicy="no-referrer"
-                    className="w-full border border-[#cfe2f3] object-cover"
+                    className="w-full border border-[var(--line)] object-cover"
                   />
                 ))}
               </div>
             </div>
           )}
 
-          {/* Previous & Next Project Navigation */}
           {nextProject && nextProject.id !== project.id && (
-            <div className="mt-12 grid grid-cols-1 md:grid-cols-[200px_1fr] gap-4 md:gap-8 items-center border-t border-[#cfe2f3] pt-8">
-              <span className="inline-flex items-center gap-2 text-[11px] font-semibold tracking-[0.2em] uppercase text-[#0369a1]">
-                <span aria-hidden="true" className="h-[2px] w-3 bg-[#e63228]" />
-                <span>Next Project</span>
+            <div className="mt-12 grid grid-cols-1 md:grid-cols-[200px_1fr] gap-4 md:gap-8 items-center border-t border-[var(--line)] pt-8">
+              <span className="text-[0.875rem] font-semibold text-[var(--text-muted)]">
+                Continue screening
               </span>
               <div className="flex flex-wrap items-center justify-between gap-3">
                 {prevProject && prevProject.id !== project.id && (
                   <button
                     type="button"
                     onClick={() => onSelectProject(prevProject)}
-                    className="group inline-flex min-h-[48px] items-center gap-2.5 border border-[#cfe2f3] bg-[#f7fafd] px-5 py-3 text-[11px] font-semibold tracking-[0.16em] uppercase text-[#0c1829] transition-colors duration-200 hover:border-[#0369a1] hover:text-[#0369a1]"
+                    className="group inline-flex min-h-[48px] items-center gap-2.5 border border-[var(--line)] bg-[var(--bg)] px-5 py-3 text-[0.875rem] font-medium text-[var(--text)] transition-colors duration-200 hover:border-[var(--accent)] hover:text-[var(--accent)]"
                   >
                     <ArrowLeft
                       className="h-4 w-4 transition-transform duration-200 group-hover:-translate-x-1"
@@ -258,7 +237,7 @@ export function CaseStudyModal({
                 <button
                   type="button"
                   onClick={() => onSelectProject(nextProject)}
-                  className="group inline-flex min-h-[48px] items-center gap-3 border border-[#0c1829] bg-[#0c1829] px-6 py-3 text-[12px] font-semibold tracking-[0.16em] uppercase text-[#ffffff] transition-colors duration-200 hover:border-[#0369a1] hover:bg-[#0369a1]"
+                  className="group inline-flex min-h-[48px] items-center gap-3 bg-[var(--accent)] px-6 py-3 text-[0.9375rem] font-semibold text-[var(--surface)] transition-colors duration-200 hover:bg-[var(--accent-hover)]"
                 >
                   <span>{nextProject.title}</span>
                   <ArrowRight

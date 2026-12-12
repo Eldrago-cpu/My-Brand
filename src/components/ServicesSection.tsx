@@ -1,6 +1,5 @@
 import { ArrowRight, Check, Plus } from 'lucide-react';
 import { SERVICES } from '../data/projects';
-import { updateSpotlightCoords } from '../utils/dom';
 
 interface ServicesSectionProps {
   selectedServices: string[];
@@ -19,39 +18,31 @@ export function ServicesSection({
     <section
       id="services"
       aria-labelledby="services-heading"
-      className="border-t border-[#cfe2f3] bg-[#ffffff] py-20 sm:py-28 lg:py-32"
+      className="bg-[var(--surface)] py-24 sm:py-32"
     >
-      <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-14">
+      <div className="mx-auto max-w-[1440px] px-4 sm:px-8 lg:px-14">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-          <div>
-            <p className="mb-4 inline-flex items-center gap-2.5 text-[11px] font-semibold tracking-[0.22em] uppercase text-[#0369a1]">
-              <span aria-hidden="true" className="h-[2px] w-4 bg-[#e63228]" />
-              <span>Services</span>
-            </p>
-            <h2
-              id="services-heading"
-              className="font-serif text-[clamp(38px,5.8vw,82px)] leading-[1.02] text-[#0c1829] max-w-[15ch]"
-            >
-              A creative production <em className="italic text-[#0284c7]">partner</em>
-              <span className="text-[#e63228]">.</span>
-            </h2>
-          </div>
+          <h2
+            id="services-heading"
+            className="font-serif text-[clamp(2.35rem,5.2vw,4.5rem)] leading-[1.04] text-[var(--text)] max-w-[16ch]"
+          >
+            Production services
+          </h2>
 
-          <p className="max-w-[44ch] text-[15px] leading-[1.65] text-[#4b6079]">
-            Select one or more capabilities below to shape your project brief, then carry your
-            selection directly into an enquiry.
+          <p className="max-w-[46ch] text-[1rem] sm:text-[1.0625rem] leading-[1.55] text-[var(--text-muted)]">
+            Select any capabilities below to shape your brief and carry them straight into an
+            enquiry.
           </p>
         </div>
 
-        {/* Screen-reader live selection summary */}
         <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">
           {selectedServices.length === 0
             ? 'No services currently selected.'
             : `${selectedServices.length} ${selectedServices.length === 1 ? 'service' : 'services'} selected for brief.`}
         </p>
 
-        {/* Interactive 3x3 Pointer-Spotlight Services Matrix */}
-        <div className="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-px bg-[#cfe2f3] border border-[#cfe2f3]">
+        {/* Clean 3x3 Capabilities Matrix (no decorative 01-09 numbers, no radial spotlights) */}
+        <div className="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {SERVICES.map((service) => {
             const isSelected = selectedServices.includes(service.title);
 
@@ -62,48 +53,44 @@ export function ServicesSection({
                 aria-pressed={isSelected}
                 aria-label={`${isSelected ? 'Remove' : 'Select'} ${service.title}`}
                 onClick={() => onToggleService(service.title)}
-                onPointerMove={updateSpotlightCoords}
-                className={`spotlight-card group flex min-h-[248px] flex-col justify-between p-7 sm:p-8 text-left transition-colors duration-200 ${
-                  isSelected ? 'bg-[#ebf5fe]' : 'bg-[#ffffff] hover:bg-[#f7fafd]'
+                className={`group flex min-h-[224px] flex-col justify-between border p-7 text-left transition-colors duration-150 ${
+                  isSelected
+                    ? 'border-[var(--accent)] bg-[var(--surface-sky)]'
+                    : 'border-[var(--line)] bg-[var(--bg)] hover:border-[var(--line-ui)] hover:bg-[var(--surface)]'
                 }`}
               >
-                <div className="relative z-10 w-full">
-                  <div className="flex items-center justify-between gap-3">
+                <div className="w-full">
+                  <div className="flex items-start justify-between gap-4">
+                    <h3 className="font-serif text-[clamp(1.45rem,2vw,1.8rem)] leading-[1.15] text-[var(--text)]">
+                      {service.title}
+                    </h3>
                     <span
-                      className={`text-[11px] font-semibold tracking-[0.2em] tabular-nums transition-colors ${
-                        isSelected ? 'text-[#c81e17]' : 'text-[#0369a1]'
-                      }`}
-                    >
-                      {service.number}
-                    </span>
-                    <span
-                      className={`inline-flex h-8 w-8 items-center justify-center border transition-colors ${
+                      className={`inline-flex h-8 w-8 shrink-0 items-center justify-center border transition-colors duration-150 ${
                         isSelected
-                          ? 'border-[#c81e17] bg-[#c81e17] text-[#ffffff]'
-                          : 'border-[#cfe2f3] bg-[#f7fafd] text-[#4b6079] group-hover:border-[#0369a1] group-hover:text-[#0369a1]'
+                          ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--surface)]'
+                          : 'border-[var(--line-ui)] bg-[var(--surface)] text-[var(--text-muted)] group-hover:border-[var(--text)] group-hover:text-[var(--text)]'
                       }`}
                       aria-hidden="true"
                     >
-                      {isSelected ? <Check className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
+                      {isSelected ? <Check className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
                     </span>
                   </div>
 
-                  <h3 className="mt-4 font-serif text-[clamp(24px,2.2vw,30px)] leading-[1.12] text-[#0c1829]">
-                    {service.title}
-                  </h3>
-                  <p className="mt-3 text-[14px] leading-[1.62] text-[#4b6079]">
+                  <p className="mt-3 text-[0.9375rem] leading-[1.55] text-[var(--text-muted)]">
                     {service.description}
                   </p>
                 </div>
 
                 <span
-                  className={`relative z-10 mt-8 inline-flex items-center gap-2 text-[11px] font-semibold tracking-[0.16em] uppercase transition-colors ${
-                    isSelected ? 'text-[#c81e17]' : 'text-[#0369a1]'
+                  className={`mt-6 inline-flex items-center gap-2 text-[0.875rem] font-medium transition-colors duration-150 ${
+                    isSelected
+                      ? 'text-[var(--mark)]'
+                      : 'text-[var(--accent)] group-hover:text-[var(--accent-hover)]'
                   }`}
                 >
-                  <span>{isSelected ? 'Selected for brief' : 'Add to enquiry'}</span>
+                  <span>{isSelected ? 'Added to brief' : 'Add to brief'}</span>
                   <ArrowRight
-                    className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-1.5"
+                    className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-1"
                     aria-hidden="true"
                   />
                 </span>
@@ -112,22 +99,19 @@ export function ServicesSection({
           })}
         </div>
 
-        {/* Live Scope Action Strip when services are selected */}
+        {/* Live Scope Action Strip */}
         {selectedServices.length > 0 && (
           <div
             data-testid="services-brief-bar"
-            className="mt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-[#0369a1] bg-[#ebf5fe] px-6 py-4 shadow-[0_14px_30px_-20px_rgba(2,132,199,0.28)]"
+            className="mt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-[var(--accent)] bg-[var(--surface-sky)] px-6 py-5"
           >
             <div className="min-w-0">
-              <p className="inline-flex items-center gap-2 text-[11px] font-semibold tracking-[0.18em] uppercase text-[#0369a1] tabular-nums">
-                <span aria-hidden="true" className="h-[2px] w-3 bg-[#e63228]" />
-                <span>
-                  {selectedServices.length}{' '}
-                  {selectedServices.length === 1 ? 'service selected' : 'services selected'}
-                </span>
+              <p className="text-[0.875rem] font-medium text-[var(--accent)] tabular-nums">
+                {selectedServices.length}{' '}
+                {selectedServices.length === 1 ? 'service selected' : 'services selected'}
               </p>
-              <p className="mt-1 text-[14px] font-medium text-[#0c1829] truncate">
-                {selectedServices.join(' · ')}
+              <p className="mt-1 text-[0.9375rem] font-medium text-[var(--text)] truncate">
+                {selectedServices.join(', ')}
               </p>
             </div>
 
@@ -135,17 +119,17 @@ export function ServicesSection({
               <button
                 type="button"
                 onClick={onClearServices}
-                className="min-h-[44px] px-4 py-2 text-[11px] font-semibold tracking-[0.16em] uppercase text-[#4b6079] hover:text-[#c81e17] transition-colors whitespace-nowrap shrink-0"
+                className="min-h-[44px] px-4 py-2 text-[0.875rem] font-medium text-[var(--text-muted)] hover:text-[var(--mark)] transition-colors duration-150 whitespace-nowrap shrink-0"
               >
                 Clear
               </button>
               <button
                 type="button"
                 onClick={onProceedToContact}
-                className="inline-flex min-h-[44px] items-center gap-2 bg-[#0c1829] px-5 py-2 text-[11px] font-semibold tracking-[0.16em] uppercase text-[#ffffff] transition-colors hover:bg-[#0369a1] whitespace-nowrap shrink-0"
+                className="inline-flex min-h-[44px] items-center gap-2 bg-[var(--accent)] px-5 py-2 text-[0.875rem] font-medium text-[var(--surface)] transition-colors duration-150 hover:bg-[var(--accent-hover)] whitespace-nowrap shrink-0"
               >
-                <span>Proceed to enquiry</span>
-                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Carry to enquiry</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
           </div>

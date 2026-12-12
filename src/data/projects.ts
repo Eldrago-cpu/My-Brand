@@ -67,7 +67,7 @@ export interface ContactConfig {
 
 export const SITE = {
   brand: 'TheAIpro',
-  roleLine: 'AI Creative Director · AI Filmmaker · Digital Content Producer',
+  roleLine: 'AI Creative Director, AI Filmmaker and Digital Content Producer',
   heroVideo: 'assets/videos/hero.mp4',
   heroPoster: 'assets/posters/hero.jpg',
 } as const;

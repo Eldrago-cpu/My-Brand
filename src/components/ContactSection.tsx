@@ -36,53 +36,39 @@ export function ContactSection({
     <section
       id="contact"
       aria-labelledby="contact-heading"
-      className="relative overflow-hidden border-t border-[#bae6fd] py-16 sm:py-24 lg:py-28"
-      style={{
-        background: 'linear-gradient(155deg, #ebf5fe 0%, #d6ecfc 62%, #c7e4fb 100%)',
-      }}
+      className="bg-[var(--surface-sky)] py-24 sm:py-32"
     >
-      {/* Subtle architectural sky-white diagonal highlight */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none hidden lg:block absolute inset-y-0 right-0 w-[34%] bg-[#ffffff]/45"
-        style={{ clipPath: 'polygon(22% 0, 100% 0, 100% 100%, 0% 100%)' }}
-      />
-
-      <div className="relative z-10 mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-14">
-        <p className="mb-4 inline-flex items-center gap-2.5 text-[11px] font-semibold tracking-[0.22em] uppercase text-[#0369a1]">
-          <span aria-hidden="true" className="h-[2px] w-4 bg-[#e63228]" />
-          <span>Contact</span>
-        </p>
-
+      <div className="mx-auto max-w-[1440px] px-4 sm:px-8 lg:px-14">
         <h2
           id="contact-heading"
-          className="font-serif text-[clamp(44px,7.2vw,108px)] leading-[1.0] tracking-[-0.015em] text-[#0c1829] max-w-[13ch]"
+          className="font-serif text-[clamp(2.6rem,6.4vw,5.75rem)] leading-[1.0] tracking-[-0.02em] text-[var(--text)] max-w-[13ch]"
         >
-          Have an idea worth bringing to <em className="italic text-[#0284c7]">life</em>
-          <span className="text-[#e63228]">?</span>
+          Have an idea worth bringing to{' '}
+          <span className="whitespace-nowrap">
+            <span className="frame-mark italic font-normal">life</span>?
+          </span>
         </h2>
 
-        <p className="mt-6 max-w-[54ch] text-[15px] sm:text-[17px] leading-[1.68] text-[#1e334a]">
-          Whether you’re developing a brand campaign, producing a cinematic AI film or looking for
-          fresh creative direction, let’s make something remarkable.
+        <p className="mt-6 max-w-[52ch] text-[1.0625rem] sm:text-[1.125rem] leading-[1.55] text-[var(--text-muted)]">
+          Planning a brand campaign, an AI short film, or a new visual direction? Write directly
+          and let’s build it.
         </p>
 
         {selectedServices.length > 0 && (
-          <div className="mt-7 border-y border-[#93c5fd] bg-[#ffffff]/80 px-5 py-4 flex flex-col gap-3">
+          <div className="mt-8 border border-[var(--line)] bg-[var(--surface)] px-5 py-4 flex flex-col gap-3">
             <div className="flex items-center justify-between gap-4">
-              <span className="inline-flex items-center gap-2 text-[11px] font-semibold tracking-[0.18em] uppercase text-[#0369a1]">
-                <span aria-hidden="true" className="h-[2px] w-3 bg-[#e63228]" />
-                <span>Selected scope</span>
+              <span className="text-[0.875rem] font-medium text-[var(--text-muted)]">
+                Selected brief scope
               </span>
               <button
                 type="button"
                 onClick={onClearServices}
-                className="min-h-[36px] px-2 text-[11px] font-semibold tracking-[0.14em] uppercase text-[#4b6079] hover:text-[#c81e17] transition-colors"
+                className="min-h-[44px] px-2 text-[0.875rem] font-medium text-[var(--text-muted)] hover:text-[var(--mark)] transition-colors duration-150"
               >
                 Clear all
               </button>
             </div>
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[14px] font-medium text-[#0c1829]">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[0.9375rem] font-medium text-[var(--text)]">
               {selectedServices.map((service) => (
                 <span key={service} className="inline-flex items-center gap-1">
                   <span>{service}</span>
@@ -90,9 +76,9 @@ export function ContactSection({
                     type="button"
                     onClick={() => onRemoveService(service)}
                     aria-label={`Remove ${service} from enquiry`}
-                    className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center text-[#4b6079] hover:text-[#c81e17]"
+                    className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center text-[var(--text-muted)] hover:text-[var(--mark)]"
                   >
-                    <X className="h-3.5 w-3.5" aria-hidden="true" />
+                    <X className="h-4 w-4" aria-hidden="true" />
                   </button>
                 </span>
               ))}
@@ -100,10 +86,10 @@ export function ContactSection({
           </div>
         )}
 
-        <div className="mt-8 flex flex-wrap items-center gap-3.5">
+        <div className="mt-9 flex flex-wrap items-center gap-3.5">
           <a
             href={mailtoHref}
-            className="inline-flex min-h-[50px] items-center justify-center bg-[#0c1829] px-7 py-3.5 text-[11px] font-semibold tracking-[0.18em] uppercase text-[#ffffff] whitespace-nowrap shrink-0 border border-[#0c1829] transition-colors duration-200 hover:bg-[#0369a1] hover:border-[#0369a1]"
+            className="inline-flex min-h-[48px] items-center justify-center bg-[var(--accent)] px-7 py-3 text-[0.9375rem] font-medium text-[var(--surface)] whitespace-nowrap shrink-0 transition-colors duration-200 hover:bg-[var(--accent-hover)]"
           >
             Start a conversation
           </a>
@@ -114,22 +100,20 @@ export function ContactSection({
               href={link.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-[50px] items-center gap-2 border border-[#0c1829]/25 bg-[#ffffff] px-6 py-3.5 text-[11px] font-semibold tracking-[0.18em] uppercase text-[#0c1829] whitespace-nowrap shrink-0 transition-colors duration-200 hover:border-[#0369a1] hover:text-[#0369a1]"
+              className="inline-flex min-h-[48px] items-center gap-2 border border-[var(--line-ui)] bg-[var(--surface)] px-6 py-3 text-[0.9375rem] font-medium text-[var(--text)] whitespace-nowrap shrink-0 transition-colors duration-200 hover:border-[var(--text)]"
             >
               <span>{link.label}</span>
-              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </a>
           ))}
         </div>
 
-        <div className="mt-12 pt-8 border-t border-[#93c5fd]/70 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-            <span className="text-[11px] font-semibold tracking-[0.2em] uppercase text-[#0369a1]">
-              Direct email
-            </span>
+        <div className="mt-12 pt-8 border-t border-[var(--line)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex flex-wrap items-baseline gap-x-4 gap-y-2">
+            <span className="text-[0.875rem] font-medium text-[var(--text-muted)]">Email</span>
             <a
               href={mailtoHref}
-              className="inline-flex min-h-[44px] items-center font-serif text-[26px] sm:text-[30px] leading-none text-[#0c1829] hover:text-[#0369a1] transition-colors"
+              className="inline-flex min-h-[44px] items-center font-serif text-[1.625rem] sm:text-[1.95rem] leading-none text-[var(--text)] hover:text-[var(--accent)] transition-colors duration-150"
             >
               {CONTACT.email}
             </a>
@@ -139,18 +123,18 @@ export function ContactSection({
             <button
               type="button"
               onClick={handleCopyEmail}
-              className="inline-flex min-h-[44px] items-center gap-2 border border-[#93c5fd] bg-[#ffffff] px-4 py-2 text-[11px] font-semibold tracking-[0.16em] uppercase text-[#0c1829] transition-colors hover:border-[#0369a1] hover:text-[#0369a1]"
+              className="inline-flex min-h-[44px] items-center gap-2 border border-[var(--line-ui)] bg-[var(--surface)] px-4 py-2 text-[0.875rem] font-medium text-[var(--text)] transition-colors duration-150 hover:border-[var(--text)]"
             >
               {copyStatus === 'copied' ? (
                 <>
-                  <Check className="h-3.5 w-3.5 text-[#c81e17]" aria-hidden="true" />
-                  <span className="text-[#0369a1]">Email copied</span>
+                  <Check className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
+                  <span className="text-[var(--accent)]">Email copied</span>
                 </>
               ) : copyStatus === 'failed' ? (
-                <span className="text-[#c81e17]">Copy unavailable · Select email</span>
+                <span className="text-[var(--mark)]">Copy unavailable, select email</span>
               ) : (
                 <>
-                  <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                  <Copy className="h-4 w-4" aria-hidden="true" />
                   <span>Copy email</span>
                 </>
               )}

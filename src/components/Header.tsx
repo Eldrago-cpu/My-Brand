@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { SITE } from '../data/projects';
 import { useFocusTrap } from '../hooks/useFocusTrap';
 
 interface HeaderProps {
@@ -38,13 +39,12 @@ export function Header({ activeSection }: HeaderProps) {
   });
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 28);
+    const onScroll = () => setScrolled(window.scrollY > 24);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  // Automatically close mobile menu if viewport expands to desktop width
   useEffect(() => {
     if (!menuOpen) return;
     const mq = window.matchMedia('(min-width: 768px)');
@@ -68,23 +68,21 @@ export function Header({ activeSection }: HeaderProps) {
     <header
       className={`fixed inset-x-0 top-0 z-50 transition-colors duration-200 ${
         scrolled || menuOpen
-          ? 'bg-[#ffffff] border-b border-[#cfe2f3]'
-          : 'bg-[#f7fafd]/95 border-b border-[#cfe2f3]/60'
+          ? 'bg-[var(--surface)] border-b border-[var(--line)]'
+          : 'bg-[var(--bg)]'
       }`}
     >
-      <div className="mx-auto flex h-16 md:h-[72px] max-w-[1440px] items-center justify-between gap-8 px-5 sm:px-8 lg:px-14">
-        {/* Zone 1: Single-line Wordmark (44px vertical touch target) */}
+      <div className="mx-auto flex h-16 md:h-[72px] max-w-[1440px] items-center justify-between gap-8 px-4 sm:px-8 lg:px-14">
         <a
           href="#home"
           onClick={closeMenu}
           aria-label="TheAIpro home"
-          className="inline-flex min-h-[44px] items-center font-serif text-[27px] leading-none tracking-[-0.015em] text-[#0c1829] whitespace-nowrap shrink-0"
+          className="inline-flex min-h-[44px] items-center font-serif text-[1.65rem] leading-none tracking-[-0.02em] text-[var(--text)] whitespace-nowrap shrink-0"
         >
-          The<span className="text-[#0284c7]">AI</span>pro
-          <span className="text-[#e63228]">.</span>
+          The<span className="italic text-[var(--accent)]">AI</span>pro
+          <span className="text-[var(--mark)]">.</span>
         </a>
 
-        {/* Zone 2: Clean single-line navigation links (44px hit height) */}
         <nav aria-label="Primary" className="hidden md:flex items-center gap-7 lg:gap-8">
           {NAV_ITEMS.map((item) => {
             const isActive = activeSection === item.id;
@@ -93,10 +91,10 @@ export function Header({ activeSection }: HeaderProps) {
                 key={item.id}
                 href={item.href}
                 aria-current={isActive ? 'location' : undefined}
-                className={`inline-flex min-h-[44px] items-center text-[12px] font-semibold tracking-[0.14em] uppercase whitespace-nowrap shrink-0 border-b-2 transition-colors duration-200 ${
+                className={`inline-flex min-h-[44px] items-center text-[0.9375rem] font-medium whitespace-nowrap shrink-0 border-b-2 transition-colors duration-200 ${
                   isActive
-                    ? 'text-[#0c1829] border-[#e63228]'
-                    : 'text-[#4b6079] border-transparent hover:text-[#0369a1]'
+                    ? 'text-[var(--text)] border-[var(--mark)]'
+                    : 'text-[var(--text-muted)] border-transparent hover:text-[var(--text)]'
                 }`}
               >
                 {item.label}
@@ -105,15 +103,14 @@ export function Header({ activeSection }: HeaderProps) {
           })}
         </nav>
 
-        {/* Zone 3: Single primary action (desktop) + Mobile menu toggle */}
         <div className="flex items-center shrink-0">
           <a
             href="#contact"
             aria-current={activeSection === 'contact' ? 'location' : undefined}
-            className={`hidden md:inline-flex min-h-[42px] items-center justify-center px-5 py-2 text-[11px] font-semibold tracking-[0.16em] uppercase whitespace-nowrap shrink-0 border transition-colors duration-200 ${
+            className={`hidden md:inline-flex min-h-[44px] items-center justify-center px-5 py-2 text-[0.875rem] font-medium whitespace-nowrap shrink-0 transition-colors duration-200 ${
               activeSection === 'contact'
-                ? 'border-[#c81e17] bg-[#c81e17] text-[#ffffff]'
-                : 'border-[#0c1829] bg-[#0c1829] text-[#ffffff] hover:border-[#0369a1] hover:bg-[#0369a1]'
+                ? 'bg-[var(--mark)] text-[var(--surface)]'
+                : 'bg-[var(--accent)] text-[var(--surface)] hover:bg-[var(--accent-hover)]'
             }`}
           >
             Contact
@@ -126,14 +123,13 @@ export function Header({ activeSection }: HeaderProps) {
             aria-controls="mobile-navigation"
             aria-haspopup="dialog"
             onClick={() => setMenuOpen(true)}
-            className="md:hidden min-h-[44px] min-w-[44px] inline-flex items-center justify-end text-[12px] font-semibold tracking-[0.18em] uppercase text-[#0c1829] whitespace-nowrap shrink-0"
+            className="md:hidden min-h-[44px] min-w-[44px] inline-flex items-center justify-end text-[0.9375rem] font-medium text-[var(--text)] whitespace-nowrap shrink-0"
           >
             Menu
           </button>
         </div>
       </div>
 
-      {/* Accessible Full-Screen Mobile Navigation Dialog with Focus Trap */}
       {menuOpen && (
         <div
           ref={mobileDialogRef}
@@ -141,17 +137,17 @@ export function Header({ activeSection }: HeaderProps) {
           role="dialog"
           aria-modal="true"
           aria-label="Site navigation"
-          className="fixed inset-0 z-[60] md:hidden bg-[#f7fafd] flex flex-col"
+          className="fixed inset-0 z-[60] md:hidden bg-[var(--bg)] flex flex-col"
         >
-          <div className="flex h-16 items-center justify-between border-b border-[#cfe2f3] bg-[#ffffff] px-5 sm:px-8 shrink-0">
+          <div className="flex h-16 items-center justify-between border-b border-[var(--line)] bg-[var(--surface)] px-4 sm:px-8 shrink-0">
             <a
               href="#home"
               onClick={closeMenu}
               aria-label="TheAIpro home"
-              className="inline-flex min-h-[44px] items-center font-serif text-[27px] leading-none tracking-[-0.015em] text-[#0c1829]"
+              className="inline-flex min-h-[44px] items-center font-serif text-[1.65rem] leading-none tracking-[-0.02em] text-[var(--text)]"
             >
-              The<span className="text-[#0284c7]">AI</span>pro
-              <span className="text-[#e63228]">.</span>
+              The<span className="italic text-[var(--accent)]">AI</span>pro
+              <span className="text-[var(--mark)]">.</span>
             </a>
 
             <button
@@ -159,7 +155,7 @@ export function Header({ activeSection }: HeaderProps) {
               type="button"
               onClick={closeMenu}
               aria-label="Close navigation menu"
-              className="min-h-[44px] min-w-[44px] inline-flex items-center justify-end text-[12px] font-semibold tracking-[0.18em] uppercase text-[#0c1829] hover:text-[#c81e17]"
+              className="min-h-[44px] min-w-[44px] inline-flex items-center justify-end text-[0.9375rem] font-medium text-[var(--text)] hover:text-[var(--mark)]"
             >
               Close
             </button>
@@ -167,9 +163,9 @@ export function Header({ activeSection }: HeaderProps) {
 
           <nav
             aria-label="Mobile navigation"
-            className="flex flex-1 flex-col justify-center overflow-y-auto px-7 py-10"
+            className="flex flex-1 flex-col justify-center overflow-y-auto px-6 py-10"
           >
-            <ul className="flex flex-col divide-y divide-[#cfe2f3] border-y border-[#cfe2f3]">
+            <ul className="flex flex-col gap-1">
               {MOBILE_NAV_ITEMS.map((item) => {
                 const isActive = activeSection === item.id;
                 return (
@@ -178,13 +174,15 @@ export function Header({ activeSection }: HeaderProps) {
                       href={item.href}
                       aria-current={isActive ? 'location' : undefined}
                       onClick={closeMenu}
-                      className={`flex items-baseline justify-between py-4 font-serif text-[34px] leading-tight transition-colors ${
-                        isActive ? 'text-[#0369a1]' : 'text-[#0c1829] hover:text-[#0369a1]'
+                      className={`flex min-h-[52px] items-baseline justify-between py-3 font-serif text-[2rem] leading-tight transition-colors duration-200 ${
+                        isActive
+                          ? 'text-[var(--accent)]'
+                          : 'text-[var(--text)] hover:text-[var(--accent)]'
                       }`}
                     >
                       <span>{item.label}</span>
                       {isActive && (
-                        <span className="font-sans text-[11px] font-semibold tracking-[0.18em] uppercase text-[#c81e17]">
+                        <span className="font-sans text-[0.8125rem] font-medium text-[var(--mark)]">
                           Current
                         </span>
                       )}
@@ -193,9 +191,7 @@ export function Header({ activeSection }: HeaderProps) {
                 );
               })}
             </ul>
-            <p className="mt-8 text-[12px] tracking-[0.06em] text-[#4b6079]">
-              AI Creative Director · AI Filmmaker · Digital Content Producer
-            </p>
+            <p className="mt-10 text-[0.875rem] text-[var(--text-muted)]">{SITE.roleLine}</p>
           </nav>
         </div>
       )}

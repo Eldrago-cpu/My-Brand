@@ -10,7 +10,6 @@ import {
   type FilterValue,
   type WorkViewMode,
 } from '../utils/portfolio';
-import { updateSpotlightCoords } from '../utils/dom';
 import { ProjectMedia } from './ProjectMedia';
 
 interface WorkSectionProps {
@@ -39,9 +38,6 @@ function getGridSpanClass(layout: Project['layout'], isFiltered: boolean): strin
   }
 }
 
-/**
- * Computes true center-column editorial stagger for 3-column ('t') rows when unfiltered.
- */
 function getCenterStaggerIds(visibleProjects: Project[], isFiltered: boolean): Set<string> {
   const staggered = new Set<string>();
   if (isFiltered) return staggered;
@@ -95,42 +91,34 @@ export function WorkSection({
     <section
       id="work"
       aria-labelledby="work-heading"
-      className="bg-[#f7fafd] py-20 sm:py-28 lg:py-32"
+      className="bg-[var(--bg)] py-24 sm:py-32"
     >
-      <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-14">
+      <div className="mx-auto max-w-[1440px] px-4 sm:px-8 lg:px-14">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-          <div>
-            <p className="mb-4 inline-flex items-center gap-2.5 text-[11px] font-semibold tracking-[0.22em] uppercase text-[#0369a1]">
-              <span aria-hidden="true" className="h-[2px] w-4 bg-[#e63228]" />
-              <span>Selected Work</span>
-            </p>
-            <h2
-              id="work-heading"
-              className="font-serif text-[clamp(38px,5.8vw,82px)] leading-[1.02] text-[#0c1829] max-w-[15ch]"
-            >
-              Films, campaigns &amp; <em className="italic text-[#0284c7]">worlds</em>
-              <span className="text-[#e63228]">.</span>
-            </h2>
-          </div>
+          <h2
+            id="work-heading"
+            className="font-serif text-[clamp(2.35rem,5.2vw,4.5rem)] leading-[1.04] text-[var(--text)] max-w-[16ch]"
+          >
+            Selected films, campaigns &amp; worlds.
+          </h2>
 
-          <p className="max-w-[46ch] text-[15px] sm:text-[16px] leading-[1.65] text-[#4b6079]">
-            Think. Direct. Produce. Each project below opens into a case study covering the idea,
-            the direction and the production behind it.
+          <p className="max-w-[46ch] text-[1rem] sm:text-[1.0625rem] leading-[1.55] text-[var(--text-muted)]">
+            Every film below opens into a full screening player with aspect specifications and
+            production notes.
           </p>
         </div>
 
-        {/* Screen-reader live filter status */}
         <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">
           Showing {visibleProjects.length}{' '}
           {visibleProjects.length === 1 ? 'project' : 'projects'} in {activeFilterLabel}.
         </p>
 
-        {/* Filter Bar + Interactive View Mode Switcher */}
-        <div className="mt-10 flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-6 border-b border-[#cfe2f3]">
+        {/* Filter Bar + Layout Switcher */}
+        <div className="mt-12 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div
             role="group"
             aria-label="Filter projects by category"
-            className="flex flex-wrap items-center gap-1.5"
+            className="flex flex-wrap items-center gap-2"
           >
             {filterButtons.map((btn) => {
               const pressed = activeFilter === btn.id;
@@ -142,14 +130,14 @@ export function WorkSection({
                   aria-pressed={pressed}
                   aria-label={`${btn.label} (${count} ${count === 1 ? 'project' : 'projects'})`}
                   onClick={() => onFilterChange(btn.id)}
-                  className={`min-h-[42px] px-3 py-2 text-[11px] font-semibold tracking-[0.11em] uppercase whitespace-nowrap shrink-0 border transition-colors duration-150 ${
+                  className={`min-h-[44px] px-3.5 py-2 text-[0.875rem] font-medium whitespace-nowrap shrink-0 border transition-colors duration-150 ${
                     pressed
-                      ? 'border-[#0369a1] bg-[#0369a1] text-[#ffffff]'
-                      : 'border-[#cfe2f3] bg-[#ffffff] text-[#4b6079] hover:border-[#0369a1] hover:text-[#0c1829]'
+                      ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--surface)]'
+                      : 'border-[var(--line)] bg-[var(--surface)] text-[var(--text-muted)] hover:border-[var(--line-ui)] hover:text-[var(--text)]'
                   }`}
                 >
                   <span>{btn.label}</span>{' '}
-                  <span aria-hidden="true" className="ml-1 tabular-nums text-[10px] opacity-85">
+                  <span aria-hidden="true" className="ml-1 tabular-nums text-[0.8125rem] opacity-85">
                     {count}
                   </span>
                 </button>
@@ -157,60 +145,58 @@ export function WorkSection({
             })}
           </div>
 
-          {/* Bento Grid / Director's Index Toggle */}
           <div
             role="group"
             aria-label="Switch project layout"
-            className="inline-flex self-start lg:self-auto border border-[#cfe2f3] bg-[#ffffff] p-1 shrink-0"
+            className="inline-flex self-start lg:self-auto border border-[var(--line)] bg-[var(--surface)] p-1 shrink-0"
           >
             <button
               type="button"
               aria-pressed={viewMode === 'grid'}
               onClick={() => setViewMode('grid')}
-              className={`inline-flex min-h-[40px] items-center gap-2 px-3.5 py-1.5 text-[11px] font-semibold tracking-[0.13em] uppercase whitespace-nowrap shrink-0 transition-colors ${
+              className={`inline-flex min-h-[44px] items-center gap-2 px-3.5 py-2 text-[0.875rem] font-medium whitespace-nowrap shrink-0 transition-colors duration-150 ${
                 viewMode === 'grid'
-                  ? 'bg-[#0c1829] text-[#ffffff]'
-                  : 'text-[#4b6079] hover:text-[#0c1829]'
+                  ? 'bg-[var(--text)] text-[var(--surface)]'
+                  : 'text-[var(--text-muted)] hover:text-[var(--text)]'
               }`}
             >
-              <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Bento Grid</span>
+              <LayoutGrid className="h-4 w-4" aria-hidden="true" />
+              <span>Grid</span>
             </button>
             <button
               type="button"
               aria-pressed={viewMode === 'index'}
               onClick={() => setViewMode('index')}
-              className={`inline-flex min-h-[40px] items-center gap-2 px-3.5 py-1.5 text-[11px] font-semibold tracking-[0.13em] uppercase whitespace-nowrap shrink-0 transition-colors ${
+              className={`inline-flex min-h-[44px] items-center gap-2 px-3.5 py-2 text-[0.875rem] font-medium whitespace-nowrap shrink-0 transition-colors duration-150 ${
                 viewMode === 'index'
-                  ? 'bg-[#0c1829] text-[#ffffff]'
-                  : 'text-[#4b6079] hover:text-[#0c1829]'
+                  ? 'bg-[var(--text)] text-[var(--surface)]'
+                  : 'text-[var(--text-muted)] hover:text-[var(--text)]'
               }`}
             >
-              <List className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Director’s Index</span>
+              <List className="h-4 w-4" aria-hidden="true" />
+              <span>Director’s index</span>
             </button>
           </div>
         </div>
 
-        {/* View 1: Dynamic Staggered Editorial Bento Grid */}
+        {/* View 1: Varied Editorial Film Grid (no decorative numbers, no shadows, no middots) */}
         {visibleProjects.length > 0 && viewMode === 'grid' && (
           <div
             data-testid="work-grid"
-            className="mt-10 grid grid-cols-1 md:grid-cols-12 gap-x-6 lg:gap-x-8 gap-y-10 lg:gap-y-12 items-start"
+            className="mt-10 grid grid-cols-1 md:grid-cols-12 gap-x-6 lg:gap-x-8 gap-y-12 lg:gap-y-16 items-start"
           >
-            {visibleProjects.map((project, idx) => {
+            {visibleProjects.map((project) => {
               const category = getCategoryById(CATEGORIES, project.category);
               const categoryShort = category?.shortLabel ?? 'Film';
               const spanClass = getGridSpanClass(project.layout, isFiltered);
               const isFeaturedSplit = !isFiltered && project.layout === 'f';
-              const offsetClass = centerStaggerIds.has(project.id) ? 'md:mt-6' : '';
+              const offsetClass = centerStaggerIds.has(project.id) ? 'md:mt-8' : '';
 
               return (
                 <article key={project.id} className={`${spanClass} ${offsetClass}`}>
                   <button
                     type="button"
                     onClick={() => onSelectProject(project)}
-                    onPointerMove={updateSpotlightCoords}
                     onPointerEnter={() => setHoveredProjectId(project.id)}
                     onPointerLeave={() =>
                       setHoveredProjectId((current) => (current === project.id ? null : current))
@@ -220,10 +206,10 @@ export function WorkSection({
                       setHoveredProjectId((current) => (current === project.id ? null : current))
                     }
                     aria-label={`Open case study: ${project.title}`}
-                    className="spotlight-card group block w-full border border-[#cfe2f3] bg-[#ffffff] p-4 sm:p-5 text-left shadow-[0_14px_34px_-24px_rgba(12,24,41,0.16)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0369a1] hover:shadow-[0_24px_48px_-24px_rgba(2,132,199,0.26)]"
+                    className="group block w-full bg-[var(--surface)] border border-[var(--line)] p-4 sm:p-5 text-left transition-colors duration-200 hover:border-[var(--line-ui)]"
                   >
                     {isFeaturedSplit ? (
-                      <div className="relative z-10 grid grid-cols-1 lg:grid-cols-[1.38fr_0.62fr] gap-6 lg:gap-8 items-center">
+                      <div className="grid grid-cols-1 lg:grid-cols-[1.4fr_0.6fr] gap-6 lg:gap-10 items-center">
                         <ProjectMedia
                           project={project}
                           mode="card"
@@ -231,46 +217,35 @@ export function WorkSection({
                           categoryLabel={categoryShort}
                         />
 
-                        <div className="flex flex-col justify-between h-full py-1 lg:py-3">
+                        <div className="flex flex-col justify-between h-full py-2">
                           <div>
-                            <div className="flex items-center justify-between gap-3">
-                              <span className="inline-flex items-center gap-2 text-[11px] font-semibold tracking-[0.18em] uppercase text-[#0369a1]">
-                                <span aria-hidden="true" className="h-[2px] w-3.5 bg-[#e63228]" />
-                                <span>Featured Film</span>
+                            <p className="text-[0.875rem] font-medium text-[var(--text-muted)]">
+                              <span>{categoryShort}</span>{' '}
+                              <span className="ml-2.5 tabular-nums">
+                                {formatAspectLabel(project.aspect)}
                               </span>
-                              <span className="text-[11px] font-semibold text-[#0369a1] group-hover:text-[#c81e17] tabular-nums transition-colors">
-                                {String(idx + 1).padStart(2, '0')}
-                              </span>
-                            </div>
+                            </p>
 
-                            <h3 className="mt-4 font-serif text-[clamp(30px,3vw,44px)] leading-[1.06] text-[#0c1829] transition-colors duration-200 group-hover:text-[#0369a1]">
+                            <h3 className="mt-3 font-serif text-[clamp(2rem,3vw,2.75rem)] leading-[1.06] text-[var(--text)] transition-colors duration-200 group-hover:text-[var(--accent)]">
                               {project.title}
                             </h3>
 
-                            <p className="mt-3 text-[12px] font-semibold tracking-[0.14em] uppercase text-[#4b6079]">
-                              {categoryShort}
-                              <span aria-hidden="true" className="mx-2 text-[#9bb8d3]">
-                                ·
-                              </span>
-                              <span className="tabular-nums">{formatAspectLabel(project.aspect)}</span>
-                            </p>
-
-                            <p className="mt-4 text-[15px] leading-[1.68] text-[#4b6079]">
+                            <p className="mt-4 text-[1rem] leading-[1.55] text-[var(--text-muted)]">
                               {project.description}
                             </p>
                           </div>
 
-                          <div className="mt-7 pt-5 border-t border-[#e2eef8] inline-flex items-center gap-2 text-[11px] font-semibold tracking-[0.18em] uppercase text-[#0369a1] group-hover:text-[#c81e17] transition-colors">
-                            <span>Open case study</span>
+                          <div className="mt-8 inline-flex items-center gap-2 text-[0.9375rem] font-medium text-[var(--accent)] transition-colors duration-200 group-hover:text-[var(--mark)]">
+                            <span>Watch case study</span>
                             <ArrowRight
-                              className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-1"
+                              className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
                               aria-hidden="true"
                             />
                           </div>
                         </div>
                       </div>
                     ) : (
-                      <div className="relative z-10">
+                      <div>
                         <ProjectMedia
                           project={project}
                           mode="card"
@@ -278,25 +253,20 @@ export function WorkSection({
                           categoryLabel={categoryShort}
                         />
 
-                        {/* Metadata stacked cleanly above title so long titles never truncate */}
-                        <div className="mt-4 flex items-center justify-between gap-3 px-0.5">
-                          <span className="text-[11px] font-semibold text-[#0369a1] group-hover:text-[#c81e17] tabular-nums shrink-0 transition-colors">
-                            {String(idx + 1).padStart(2, '0')}
-                          </span>
-                          <span className="text-[11px] font-semibold tracking-[0.13em] uppercase text-[#4b6079] truncate">
+                        <div className="mt-4 flex items-baseline justify-between gap-3">
+                          <span className="text-[0.8125rem] font-medium text-[var(--text-muted)] truncate">
                             {categoryShort}
-                            <span aria-hidden="true" className="mx-1.5 text-[#9bb8d3]">
-                              ·
-                            </span>
-                            <span className="tabular-nums">{formatAspectLabel(project.aspect)}</span>
+                          </span>
+                          <span className="text-[0.8125rem] font-medium text-[var(--text-muted)] tabular-nums shrink-0">
+                            {formatAspectLabel(project.aspect)}
                           </span>
                         </div>
 
-                        <h3 className="mt-1.5 px-0.5 font-serif text-[clamp(24px,2.2vw,31px)] leading-[1.12] text-[#0c1829] transition-colors duration-200 group-hover:text-[#0369a1]">
+                        <h3 className="mt-1.5 font-serif text-[clamp(1.5rem,2.1vw,1.9rem)] leading-[1.12] text-[var(--text)] transition-colors duration-200 group-hover:text-[var(--accent)]">
                           {project.title}
                         </h3>
 
-                        <p className="mt-2 px-0.5 max-w-[54ch] text-[14px] leading-[1.6] text-[#4b6079]">
+                        <p className="mt-2 max-w-[54ch] text-[0.9375rem] leading-[1.5] text-[var(--text-muted)]">
                           {project.description}
                         </p>
                       </div>
@@ -308,14 +278,14 @@ export function WorkSection({
           </div>
         )}
 
-        {/* View 2: Interactive Director's Index with Live Morphing Preview Monitor */}
+        {/* View 2: Director's Ledger Index (hairline table rows justified per Rule 5) */}
         {visibleProjects.length > 0 && viewMode === 'index' && (
           <div
             data-testid="work-index"
-            className="mt-8 grid grid-cols-1 lg:grid-cols-[1.28fr_0.72fr] gap-8 lg:gap-12 items-start"
+            className="mt-10 grid grid-cols-1 lg:grid-cols-[1.28fr_0.72fr] gap-8 lg:gap-12 items-start"
           >
-            <div className="border-t border-[#cfe2f3] bg-[#ffffff]">
-              {visibleProjects.map((project, idx) => {
+            <div className="border-t border-[var(--line)] bg-[var(--surface)]">
+              {visibleProjects.map((project) => {
                 const category = getCategoryById(CATEGORIES, project.category);
                 const isActive = activeIndexProject?.id === project.id;
 
@@ -327,45 +297,37 @@ export function WorkSection({
                     onPointerEnter={() => setIndexPreviewId(project.id)}
                     onFocus={() => setIndexPreviewId(project.id)}
                     aria-label={`Open case study: ${project.title}`}
-                    className={`group flex w-full items-center justify-between gap-4 border-b border-[#cfe2f3] px-3 sm:px-5 py-5 text-left transition-colors duration-150 ${
-                      isActive ? 'bg-[#ebf5fe]' : 'hover:bg-[#f7fafd]'
+                    className={`group flex w-full items-center justify-between gap-4 border-b border-[var(--line)] px-4 sm:px-5 py-5 text-left transition-colors duration-150 ${
+                      isActive ? 'bg-[var(--surface-sky)]' : 'hover:bg-[var(--bg)]'
                     }`}
                   >
-                    <div className="flex items-baseline gap-4 sm:gap-6 min-w-0">
-                      <span
-                        className={`text-[12px] font-semibold tabular-nums shrink-0 ${
-                          isActive ? 'text-[#c81e17]' : 'text-[#4b6079]'
+                    <div className="min-w-0">
+                      <h3
+                        className={`font-serif text-[1.625rem] sm:text-[1.95rem] leading-tight truncate transition-colors duration-150 ${
+                          isActive
+                            ? 'text-[var(--accent)]'
+                            : 'text-[var(--text)] group-hover:text-[var(--accent)]'
                         }`}
                       >
-                        {String(idx + 1).padStart(2, '0')}
-                      </span>
-                      <div className="min-w-0">
-                        <h3
-                          className={`font-serif text-[26px] sm:text-[32px] leading-tight truncate transition-colors ${
-                            isActive ? 'text-[#0369a1]' : 'text-[#0c1829] group-hover:text-[#0369a1]'
-                          }`}
-                        >
-                          {project.title}
-                        </h3>
-                        <p className="mt-1 text-[13px] text-[#4b6079] truncate">
-                          {project.description}
-                        </p>
-                      </div>
+                        {project.title}
+                      </h3>
+                      <p className="mt-1 text-[0.9375rem] text-[var(--text-muted)] truncate">
+                        {project.description}
+                      </p>
                     </div>
 
-                    <div className="flex items-center gap-4 shrink-0">
-                      <span className="hidden sm:inline text-[11px] font-semibold tracking-[0.14em] uppercase text-[#4b6079]">
+                    <div className="flex items-center gap-5 shrink-0">
+                      <span className="hidden sm:inline text-[0.8125rem] font-medium text-[var(--text-muted)]">
                         {category?.shortLabel ?? 'Film'}
-                        <span aria-hidden="true" className="mx-1.5 text-[#9bb8d3]">
-                          ·
-                        </span>
-                        <span className="tabular-nums">{formatAspectLabel(project.aspect)}</span>
+                      </span>
+                      <span className="hidden sm:inline text-[0.8125rem] font-medium text-[var(--text-muted)] tabular-nums">
+                        {formatAspectLabel(project.aspect)}
                       </span>
                       <ArrowUpRight
                         className={`h-4 w-4 transition-transform duration-150 ${
                           isActive
-                            ? 'text-[#c81e17] translate-x-0.5 -translate-y-0.5'
-                            : 'text-[#4b6079]'
+                            ? 'text-[var(--mark)] translate-x-0.5 -translate-y-0.5'
+                            : 'text-[var(--text-muted)]'
                         }`}
                         aria-hidden="true"
                       />
@@ -375,78 +337,66 @@ export function WorkSection({
               })}
             </div>
 
-            {/* Sticky Live Preview Monitor with Sky-Blue Architectural Backplate */}
             {activeIndexProject && (
-              <div className="hidden lg:block sticky top-24">
-                <div className="relative">
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute -right-3 -bottom-3 h-full w-full border border-[#bae6fd] bg-[#d6ecfc]"
-                  />
-                  <div className="relative border border-[#cfe2f3] bg-[#ffffff] p-5 shadow-[0_24px_48px_-28px_rgba(12,24,41,0.2)]">
-                    <div className="mb-4 flex items-center justify-between text-[11px] font-semibold tracking-[0.18em] uppercase text-[#4b6079]">
-                      <span className="inline-flex items-center gap-2">
-                        <span aria-hidden="true" className="h-[2px] w-3 bg-[#e63228]" />
-                        <span>Preview Monitor</span>
-                      </span>
-                      <span className="text-[#0369a1] tabular-nums">
-                        {formatAspectLabel(activeIndexProject.aspect)}
-                      </span>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => onSelectProject(activeIndexProject)}
-                      aria-label={`Open previewed case study: ${activeIndexProject.title}`}
-                      className="group block w-full text-left"
-                    >
-                      <div className="flex h-[340px] items-center justify-center bg-[#0c1829] border border-[#cfe2f3] p-4">
-                        <div
-                          className={
-                            isPortraitAspect(activeIndexProject.aspect)
-                              ? 'h-full aspect-[9/16]'
-                              : 'w-full aspect-[16/9]'
-                          }
-                        >
-                          <ProjectMedia
-                            project={activeIndexProject}
-                            mode="card"
-                            isPreviewActive={true}
-                            categoryLabel={
-                              getCategoryById(CATEGORIES, activeIndexProject.category)?.shortLabel
-                            }
-                          />
-                        </div>
-                      </div>
-
-                      <div className="mt-4 flex items-baseline justify-between gap-3">
-                        <p className="font-serif text-[26px] text-[#0c1829] group-hover:text-[#0369a1] transition-colors">
-                          {activeIndexProject.title}
-                        </p>
-                        <span className="text-[11px] font-semibold tracking-[0.16em] uppercase text-[#0369a1] group-hover:text-[#c81e17] whitespace-nowrap shrink-0 transition-colors">
-                          Open →
-                        </span>
-                      </div>
-                      <p className="mt-1.5 text-[13px] leading-relaxed text-[#4b6079]">
-                        {activeIndexProject.description}
-                      </p>
-                    </button>
-                  </div>
+              <div className="hidden lg:block sticky top-24 border border-[var(--line)] bg-[var(--surface)] p-5">
+                <div className="mb-4 flex items-center justify-between text-[0.875rem] font-medium text-[var(--text-muted)]">
+                  <span>Screening preview</span>
+                  <span className="tabular-nums text-[var(--text)]">
+                    {formatAspectLabel(activeIndexProject.aspect)}
+                  </span>
                 </div>
+
+                <button
+                  type="button"
+                  onClick={() => onSelectProject(activeIndexProject)}
+                  aria-label={`Open previewed case study: ${activeIndexProject.title}`}
+                  className="group block w-full text-left"
+                >
+                  <div className="flex h-[340px] items-center justify-center bg-[var(--surface-cinema)] p-4">
+                    <div
+                      className={
+                        isPortraitAspect(activeIndexProject.aspect)
+                          ? 'h-full aspect-[9/16]'
+                          : 'w-full aspect-[16/9]'
+                      }
+                    >
+                      <ProjectMedia
+                        project={activeIndexProject}
+                        mode="card"
+                        isPreviewActive={true}
+                        categoryLabel={
+                          getCategoryById(CATEGORIES, activeIndexProject.category)?.shortLabel
+                        }
+                      />
+                    </div>
+                  </div>
+
+                  <div className="mt-4 flex items-baseline justify-between gap-3">
+                    <p className="font-serif text-[1.625rem] text-[var(--text)] group-hover:text-[var(--accent)] transition-colors duration-150">
+                      {activeIndexProject.title}
+                    </p>
+                    <span className="text-[0.875rem] font-medium text-[var(--accent)] group-hover:text-[var(--mark)] whitespace-nowrap shrink-0 transition-colors duration-150">
+                      Watch →
+                    </span>
+                  </div>
+                  <p className="mt-1.5 text-[0.9375rem] leading-[1.5] text-[var(--text-muted)]">
+                    {activeIndexProject.description}
+                  </p>
+                </button>
               </div>
             )}
           </div>
         )}
 
         {visibleProjects.length === 0 && (
-          <div className="mt-12 border border-[#cfe2f3] bg-[#ffffff] p-10 text-center">
-            <p className="font-serif text-[26px] text-[#0c1829]">
+          <div className="mt-12 border border-[var(--line)] bg-[var(--surface)] p-10 text-center">
+            <p className="font-serif text-[1.625rem] text-[var(--text)]">
               No projects in this category yet.
             </p>
             <button
               type="button"
               onClick={() => onFilterChange('all')}
-              className="mt-4 min-h-[44px] px-4 text-[11px] font-semibold tracking-[0.16em] uppercase text-[#0369a1] hover:underline"
+              className="mt-4 min-h-[44px] px-5 text-[0.9375rem] font-medium text-[var(--accent)] hover:underline"
             >
               Show all projects
             </button>

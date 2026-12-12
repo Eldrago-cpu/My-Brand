@@ -43,6 +43,8 @@ export function ProjectMedia({
   const stillSrc = project.poster || project.thumbnail || '';
   const aspectLabel = formatAspectLabel(project.aspect);
   const portrait = isPortraitAspect(project.aspect);
+  const imgWidth = portrait ? 720 : 1280;
+  const imgHeight = portrait ? 1280 : 720;
 
   useEffect(() => {
     setVideoReady(false);
@@ -120,10 +122,10 @@ export function ProjectMedia({
     return (
       <div
         ref={containerRef}
-        className="w-full bg-[#0c1829] border border-[#cfe2f3] flex items-center justify-center overflow-hidden"
+        className="w-full bg-[var(--surface-cinema)] flex items-center justify-center overflow-hidden"
       >
         <div
-          className={`relative w-full overflow-hidden bg-[#10233a] ${
+          className={`relative w-full overflow-hidden bg-[var(--surface-cinema)] ${
             portrait ? 'max-w-[300px] sm:max-w-[330px] mx-auto my-4 sm:my-5' : 'w-full max-h-[64svh]'
           }`}
           style={{ aspectRatio: project.aspect || '16/9' }}
@@ -140,39 +142,29 @@ export function ProjectMedia({
               aria-label={`${project.title} video player`}
               onLoadedData={() => setVideoReady(true)}
               onError={() => setVideoError(true)}
-              className="h-full w-full object-contain bg-[#0c1829]"
+              className="h-full w-full object-contain bg-[var(--surface-cinema)]"
             />
           ) : (
             <div
               role="status"
-              className="absolute inset-0 flex flex-col items-center justify-center p-6 sm:p-8 text-center bg-[#10233a]"
-              style={{
-                backgroundImage:
-                  'radial-gradient(ellipse 72% 60% at 50% 25%, rgba(56,189,248,0.22) 0%, transparent 72%)',
-              }}
+              className="absolute inset-0 flex flex-col items-center justify-center p-6 sm:p-8 text-center bg-[var(--surface-cinema)]"
             >
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-4 border border-[#38bdf8]/25"
-              />
-              <span className="text-[11px] font-semibold tracking-[0.2em] uppercase text-[#7dd3fc]">
+              <span className="text-[0.8125rem] font-medium text-[var(--on-dark-muted)] tabular-nums">
                 {aspectLabel} Film Reel
               </span>
-              <p className="mt-3 font-serif text-[26px] sm:text-[32px] leading-tight text-[#ffffff]">
+              <p className="mt-3 font-serif text-[1.75rem] sm:text-[2rem] leading-tight text-[var(--on-dark)]">
                 {project.title}
               </p>
-              <p className="mt-3 max-w-[34ch] text-[13px] leading-relaxed text-[#bae6fd]">
-                This video file is not yet available at{' '}
-                <code className="text-[#ffffff]">{project.video || 'the configured path'}</code>.
-                Upload the video file to enable full playback.
+              <p className="mt-3 max-w-[36ch] text-[0.9375rem] leading-[1.5] text-[var(--on-dark-muted)]">
+                This video could not be loaded right now. Try reloading playback below.
               </p>
               {project.video && (
                 <button
                   type="button"
                   onClick={handleRetryVideo}
-                  className="mt-5 inline-flex min-h-[44px] items-center gap-2 border border-[#7dd3fc]/50 bg-[#0c1829] px-5 py-2 text-[11px] font-semibold tracking-[0.16em] uppercase text-[#ffffff] transition-colors hover:border-[#38bdf8] hover:bg-[#0369a1]"
+                  className="mt-5 inline-flex min-h-[44px] items-center gap-2 border border-[var(--on-dark-muted)] bg-[var(--surface-cinema)] px-5 py-2 text-[0.875rem] font-medium text-[var(--on-dark)] transition-colors duration-200 hover:bg-[var(--accent)] hover:border-[var(--accent)]"
                 >
-                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                  <RotateCcw className="h-4 w-4" aria-hidden="true" />
                   <span>Retry playback</span>
                 </button>
               )}
@@ -183,6 +175,8 @@ export function ProjectMedia({
             <img
               src={stillSrc}
               alt=""
+              width={imgWidth}
+              height={imgHeight}
               aria-hidden="true"
               referrerPolicy="no-referrer"
               onLoad={() => setPosterStatus('loaded')}
@@ -195,42 +189,31 @@ export function ProjectMedia({
     );
   }
 
-  // Card mode: lazy-loaded video preview + daylight sky viewfinder & scarlet hover play accent
   const hasVisiblePoster = stillSrc && posterStatus === 'loaded';
   const showEditorialSlate = !hasVisiblePoster && !videoReady;
 
   return (
     <div
       ref={containerRef}
-      className="relative w-full overflow-hidden bg-[#0f2238] border border-[#cfe2f3] transition-colors duration-200 group-hover:border-[#0369a1]"
+      className="relative w-full overflow-hidden bg-[var(--surface-cinema)]"
       style={{ aspectRatio: project.aspect || '16/9' }}
     >
-      {/* Sky-blue optical hover scanline */}
-      <div
-        aria-hidden="true"
-        className="optical-scanline pointer-events-none absolute inset-x-0 top-0 z-20 h-16 opacity-0"
-        style={{
-          background:
-            'linear-gradient(180deg, transparent 0%, rgba(56,189,248,0.28) 50%, transparent 100%)',
-        }}
-      />
-
-      {/* Precision Viewfinder Corner Brackets (sky blue, snapping inward on hover) */}
+      {/* Crisp filmmaker corner crop brackets on hover (opacity + <=4px transform, 200ms) */}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute top-3 left-3 z-20 h-3.5 w-3.5 border-t-2 border-l-2 border-[#38bdf8] opacity-0 transition-all duration-200 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:translate-y-0.5"
+        className="pointer-events-none absolute top-3 left-3 z-20 h-3.5 w-3.5 border-t-2 border-l-2 border-[var(--on-dark)] opacity-0 transition-opacity duration-200 group-hover:opacity-100"
       />
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute top-3 right-3 z-20 h-3.5 w-3.5 border-t-2 border-r-2 border-[#38bdf8] opacity-0 transition-all duration-200 group-hover:opacity-100 group-hover:-translate-x-0.5 group-hover:translate-y-0.5"
+        className="pointer-events-none absolute top-3 right-3 z-20 h-3.5 w-3.5 border-t-2 border-r-2 border-[var(--on-dark)] opacity-0 transition-opacity duration-200 group-hover:opacity-100"
       />
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-3 left-3 z-20 h-3.5 w-3.5 border-b-2 border-l-2 border-[#38bdf8] opacity-0 transition-all duration-200 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+        className="pointer-events-none absolute bottom-3 left-3 z-20 h-3.5 w-3.5 border-b-2 border-l-2 border-[var(--on-dark)] opacity-0 transition-opacity duration-200 group-hover:opacity-100"
       />
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-3 right-3 z-20 h-3.5 w-3.5 border-b-2 border-r-2 border-[#38bdf8] opacity-0 transition-all duration-200 group-hover:opacity-100 group-hover:-translate-x-0.5 group-hover:-translate-y-0.5"
+        className="pointer-events-none absolute bottom-3 right-3 z-20 h-3.5 w-3.5 border-b-2 border-r-2 border-[var(--on-dark)] opacity-0 transition-opacity duration-200 group-hover:opacity-100"
       />
 
       {stillSrc && posterStatus !== 'error' && (
@@ -238,13 +221,15 @@ export function ProjectMedia({
           key={`card-poster-${project.id}`}
           src={stillSrc}
           alt={hasVisiblePoster ? project.title : ''}
+          width={imgWidth}
+          height={imgHeight}
           aria-hidden={!hasVisiblePoster}
           loading="lazy"
           decoding="async"
           referrerPolicy="no-referrer"
           onLoad={() => setPosterStatus('loaded')}
           onError={() => setPosterStatus('error')}
-          className={`h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03] ${
+          className={`h-full w-full object-cover transition-opacity duration-300 ${
             hasVisiblePoster ? 'opacity-100' : 'opacity-0'
           }`}
         />
@@ -263,41 +248,34 @@ export function ProjectMedia({
           aria-hidden="true"
           onLoadedData={() => setVideoReady(true)}
           onError={() => setVideoError(true)}
-          className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ${
+          className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-300 ${
             isPlayingPreview || (videoReady && !hasVisiblePoster) ? 'opacity-100' : 'opacity-0'
           }`}
         />
       )}
 
-      {/* Consistent sky-lit cinema screening slate fallback */}
       {showEditorialSlate && (
         <div
           aria-hidden="true"
-          className="absolute inset-0 flex flex-col justify-between p-5 sm:p-6 transition-colors duration-200"
-          style={{
-            background:
-              'radial-gradient(ellipse 85% 70% at 80% 18%, rgba(56,189,248,0.28) 0%, rgba(14,165,233,0.12) 45%, transparent 74%), linear-gradient(155deg, #153457 0%, #0e223a 58%, #0a1829 100%)',
-          }}
+          className="absolute inset-0 flex flex-col justify-between p-5 sm:p-6 bg-[var(--surface-cinema)]"
         >
-          <div className="flex items-center justify-between gap-2 text-[11px] font-semibold tracking-[0.15em] uppercase text-[#bae6fd]">
+          <div className="flex items-center justify-between gap-2 text-[0.8125rem] font-medium text-[var(--on-dark-muted)]">
             <span className="truncate">{categoryLabel || 'AI Film'}</span>
-            <span className="tabular-nums text-[#7dd3fc] shrink-0">{aspectLabel}</span>
+            <span className="tabular-nums shrink-0">{aspectLabel}</span>
           </div>
 
           <div className="my-auto flex flex-col items-center justify-center gap-3 text-center">
-            <span className="flex h-12 w-12 items-center justify-center border border-[#7dd3fc]/50 bg-[#ffffff]/10 text-[#ffffff] transition-all duration-200 group-hover:border-[#e63228] group-hover:bg-[#e63228] group-hover:text-[#ffffff] group-hover:scale-105">
+            <span className="flex h-12 w-12 items-center justify-center border border-[var(--on-dark-muted)] bg-[var(--surface-cinema)] text-[var(--on-dark)] transition-colors duration-200 group-hover:border-[var(--mark)] group-hover:bg-[var(--mark)] group-hover:text-[var(--surface)]">
               <Play className="h-4 w-4 fill-current ml-0.5" />
             </span>
-            <span className="text-[11px] font-semibold tracking-[0.2em] uppercase text-[#e0f2fe] transition-colors">
-              Open case study
+            <span className="text-[0.8125rem] font-medium text-[var(--on-dark)]">
+              Watch film
             </span>
           </div>
 
-          <div className="flex items-center justify-between text-[11px] font-semibold tracking-[0.16em] uppercase text-[#bae6fd]">
+          <div className="flex items-center justify-between text-[0.8125rem] font-medium text-[var(--on-dark-muted)]">
             <span>AI Video</span>
-            <span className="text-[#7dd3fc] group-hover:text-[#ffffff] transition-colors">
-              Inspect →
-            </span>
+            <span>Open →</span>
           </div>
         </div>
       )}
@@ -305,7 +283,7 @@ export function ProjectMedia({
       {!showEditorialSlate && project.type === 'video' && (
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute right-3.5 bottom-3.5 z-20 flex h-10 w-10 items-center justify-center border border-[#ffffff]/45 bg-[#0c1829]/85 text-[#ffffff] transition-colors duration-200 group-hover:border-[#e63228] group-hover:bg-[#e63228]"
+          className="pointer-events-none absolute right-3 bottom-3 z-20 flex h-10 w-10 items-center justify-center bg-[var(--surface-cinema)] text-[var(--on-dark)] transition-colors duration-200 group-hover:bg-[var(--mark)] group-hover:text-[var(--surface)]"
         >
           <Play className="h-3.5 w-3.5 fill-current ml-0.5" />
         </span>

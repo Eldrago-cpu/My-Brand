@@ -1,17 +1,7 @@
-import type React from 'react';
-
 /**
- * Updates CSS custom properties (--mx, --my) for pointer-tracking spotlight surfaces.
- */
-export function updateSpotlightCoords(event: React.PointerEvent<HTMLElement>): void {
-  const rect = event.currentTarget.getBoundingClientRect();
-  event.currentTarget.style.setProperty('--mx', `${event.clientX - rect.left}px`);
-  event.currentTarget.style.setProperty('--my', `${event.clientY - rect.top}px`);
-}
-
-/**
- * Copies text to clipboard using the modern Clipboard API with a fallback textarea path.
- * Returns true only if copy actually succeeded so UI feedback never misleads users.
+ * Copies text to the clipboard using the async Clipboard API when permitted,
+ * falling back to a temporary textarea + execCommand for restricted iframes.
+ * Returns true only when copy actually succeeds.
  */
 export async function copyTextToClipboard(text: string): Promise<boolean> {
   if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
@@ -19,7 +9,7 @@ export async function copyTextToClipboard(text: string): Promise<boolean> {
       await navigator.clipboard.writeText(text);
       return true;
     } catch {
-      // Fall through to legacy selection copy for sandboxed iframes
+      // Fall through to legacy textarea fallback (common inside sandboxed iframes).
     }
   }
 
@@ -31,14 +21,13 @@ export async function copyTextToClipboard(text: string): Promise<boolean> {
     textarea.setAttribute('readonly', '');
     textarea.style.position = 'fixed';
     textarea.style.top = '-9999px';
-    textarea.style.left = '-9999px';
     textarea.style.opacity = '0';
     document.body.appendChild(textarea);
-    textarea.focus();
     textarea.select();
-    const ok = document.execCommand('copy');
+    textarea.setSelectionRange(0, text.length);
+    const copied = document.execCommand('copy');
     document.body.removeChild(textarea);
-    return ok;
+    return copied;
   } catch {
     return false;
   }
