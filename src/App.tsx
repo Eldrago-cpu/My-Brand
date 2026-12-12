@@ -16,6 +16,12 @@ import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
 import { CaseStudyModal } from './components/CaseStudyModal';
 import { PointerSpotlight } from './components/PointerSpotlight';
+import {
+  applyThemeToDocument,
+  persistTheme,
+  readStoredTheme,
+  type Theme,
+} from './utils/theme';
 
 const OBSERVED_SECTIONS = ['home', 'work', 'videos', 'process', 'services', 'about', 'contact'];
 
@@ -41,6 +47,7 @@ function isNotFoundLocation(): boolean {
 }
 
 export default function App() {
+  const [theme, setTheme] = useState<Theme>(() => readStoredTheme());
   const [notFound, setNotFound] = useState<boolean>(() => isNotFoundLocation());
   const [activeFilter, setActiveFilter] = useState<FilterValue>('all');
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
@@ -48,6 +55,11 @@ export default function App() {
   const backgroundShellRef = useRef<HTMLDivElement | null>(null);
 
   const activeSection = useActiveSection(OBSERVED_SECTIONS, 'home');
+
+  useEffect(() => {
+    applyThemeToDocument(theme);
+    persistTheme(theme);
+  }, [theme]);
 
   useEffect(() => {
     const shell = backgroundShellRef.current as (HTMLDivElement & { inert?: boolean }) | null;
@@ -93,7 +105,7 @@ export default function App() {
     return (
       <div className="min-h-screen flex flex-col bg-[var(--bg)] text-[var(--text)]">
         <PointerSpotlight />
-        <Header activeSection="home" />
+        <Header activeSection="home" theme={theme} onThemeChange={setTheme} />
         <main className="flex-1 flex items-center justify-center px-5 sm:px-8 lg:px-14 py-24">
           <div className="max-w-[540px] w-full border border-[var(--line)] bg-[var(--surface)] p-8 sm:p-12">
             <p className="text-[0.875rem] font-semibold text-[var(--mark)] tabular-nums">404</p>
@@ -130,7 +142,7 @@ export default function App() {
           Skip to content
         </a>
 
-        <Header activeSection={activeSection} />
+        <Header activeSection={activeSection} theme={theme} onThemeChange={setTheme} />
 
         <main id="main-content">
           <Hero onSelectProject={setSelectedProject} />

@@ -69,6 +69,28 @@
   --mark: #c81e17;
 }
 
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Semantic cinema dark palette (Deep Midnight, Slate Surface, Luminous Sky Blue, Scarlet Mark) */
+  --bg: #08111c;
+  --surface: #0f1c2e;
+  --surface-sky: #14273e;
+  --surface-cinema: #040910;
+
+  --text: #f0f7fe;
+  --text-muted: #a4bed9;
+  --on-dark: #f0f7fe;
+  --on-dark-muted: #a8d4f5;
+
+  --line: #1f3752;
+  --line-ui: #6085a8;
+
+  --accent: #38bdf8;
+  --accent-hover: #7dd3fc;
+  --mark: #f87171;
+}
+
 @layer base {
   html {
     background-color: var(--bg);
@@ -236,6 +258,56 @@ main {
   box-shadow:
     var(--spot-ox, 0px) var(--spot-oy, 0px) 32px -2px rgba(14, 165, 233, 0.44),
     0 0 20px -2px rgba(3, 105, 161, 0.28);
+}
+
+/* Dark theme spotlight refinements: crisp cinema projection glow without washing out text */
+:root[data-theme="dark"] [data-spotlight-kind="heading"]::before {
+  background: radial-gradient(
+    circle var(--spot-r, 165px) at calc(var(--spot-x, 50%) + 160px) calc(var(--spot-y, 50%) + 140px),
+    rgba(56, 189, 248, 0.28) 0%,
+    rgba(14, 165, 233, 0.13) 40%,
+    rgba(248, 113, 113, 0.06) 60%,
+    transparent 76%
+  );
+}
+
+:root[data-theme="dark"] [data-spotlight-kind="control"][data-spotlight-surface="transparent"]::before {
+  background: radial-gradient(
+    64px 36px at calc(var(--spot-x, 50%) + 48px) calc(var(--spot-y, 50%) + 28px),
+    rgba(56, 189, 248, 0.28) 0%,
+    rgba(14, 165, 233, 0.12) 48%,
+    transparent 96%
+  );
+}
+
+:root[data-theme="dark"] [data-spotlight-kind="control"][data-spotlight-surface="filled"][data-spotlight-tone="dark"]::before {
+  background: radial-gradient(
+    circle var(--spot-r, 180px) at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgba(56, 189, 248, 0.26) 0%,
+    rgba(14, 165, 233, 0.12) 46%,
+    transparent 78%
+  );
+}
+
+:root[data-theme="dark"] [data-spotlight="active"][data-spotlight-kind="control"][data-spotlight-surface="filled"][data-spotlight-tone="dark"] {
+  box-shadow:
+    var(--spot-ox, 0px) var(--spot-oy, 0px) 30px -2px rgba(56, 189, 248, 0.28),
+    0 0 18px -2px rgba(56, 189, 248, 0.16);
+}
+
+:root[data-theme="dark"] [data-spotlight-kind="control"][data-spotlight-surface="filled"][data-spotlight-tone="light"]::before {
+  background: radial-gradient(
+    circle var(--spot-r, 180px) at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgba(255, 255, 255, 0.36) 0%,
+    rgba(240, 247, 254, 0.14) 46%,
+    transparent 78%
+  );
+}
+
+:root[data-theme="dark"] [data-spotlight="active"][data-spotlight-kind="control"][data-spotlight-surface="filled"][data-spotlight-tone="light"] {
+  box-shadow:
+    var(--spot-ox, 0px) var(--spot-oy, 0px) 32px -2px rgba(56, 189, 248, 0.42),
+    0 0 22px -2px rgba(56, 189, 248, 0.24);
 }
 
 @media (prefers-reduced-motion: reduce) {

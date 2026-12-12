@@ -1,9 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Moon, Sun } from 'lucide-react';
 import { SITE } from '../data/projects';
 import { useFocusTrap } from '../hooks/useFocusTrap';
+import { getOppositeTheme, type Theme } from '../utils/theme';
 
 interface HeaderProps {
   activeSection: string;
+  theme: Theme;
+  onThemeChange: (theme: Theme) => void;
 }
 
 const NAV_ITEMS = [
@@ -20,7 +24,7 @@ const MOBILE_NAV_ITEMS = [
   { id: 'contact', label: 'Contact', href: '#contact' },
 ] as const;
 
-export function Header({ activeSection }: HeaderProps) {
+export function Header({ activeSection, theme, onThemeChange }: HeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement | null>(null);
@@ -103,7 +107,40 @@ export function Header({ activeSection }: HeaderProps) {
           })}
         </nav>
 
-        <div className="flex items-center shrink-0">
+        <div className="flex items-center gap-3 shrink-0">
+          <div
+            role="group"
+            aria-label="Color theme"
+            className="hidden md:inline-flex items-center border border-[var(--line)] bg-[var(--surface)] p-1 shrink-0"
+          >
+            <button
+              type="button"
+              aria-pressed={theme === 'light'}
+              onClick={() => onThemeChange('light')}
+              className={`inline-flex min-h-[36px] items-center gap-1.5 px-2.5 py-1.5 text-[0.8125rem] font-medium whitespace-nowrap shrink-0 transition-colors duration-150 ${
+                theme === 'light'
+                  ? 'bg-[var(--text)] text-[var(--surface)]'
+                  : 'text-[var(--text-muted)] hover:text-[var(--text)]'
+              }`}
+            >
+              <Sun className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Light</span>
+            </button>
+            <button
+              type="button"
+              aria-pressed={theme === 'dark'}
+              onClick={() => onThemeChange('dark')}
+              className={`inline-flex min-h-[36px] items-center gap-1.5 px-2.5 py-1.5 text-[0.8125rem] font-medium whitespace-nowrap shrink-0 transition-colors duration-150 ${
+                theme === 'dark'
+                  ? 'bg-[var(--text)] text-[var(--surface)]'
+                  : 'text-[var(--text-muted)] hover:text-[var(--text)]'
+              }`}
+            >
+              <Moon className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Dark</span>
+            </button>
+          </div>
+
           <a
             href="#contact"
             aria-current={activeSection === 'contact' ? 'location' : undefined}
@@ -115,6 +152,19 @@ export function Header({ activeSection }: HeaderProps) {
           >
             Contact
           </a>
+
+          <button
+            type="button"
+            onClick={() => onThemeChange(getOppositeTheme(theme))}
+            aria-label={theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme'}
+            className="md:hidden min-h-[44px] min-w-[44px] inline-flex items-center justify-center border border-[var(--line)] bg-[var(--surface)] text-[var(--text)] shrink-0 transition-colors duration-150 hover:border-[var(--line-ui)]"
+          >
+            {theme === 'light' ? (
+              <Moon className="h-4 w-4" aria-hidden="true" />
+            ) : (
+              <Sun className="h-4 w-4" aria-hidden="true" />
+            )}
+          </button>
 
           <button
             ref={menuButtonRef}
@@ -191,7 +241,42 @@ export function Header({ activeSection }: HeaderProps) {
                 );
               })}
             </ul>
-            <p className="mt-10 text-[0.875rem] text-[var(--text-muted)]">{SITE.roleLine}</p>
+            <div className="mt-8 pt-6 border-t border-[var(--line)] flex items-center justify-between gap-4">
+              <span className="text-[0.875rem] font-medium text-[var(--text-muted)]">Theme</span>
+              <div
+                role="group"
+                aria-label="Mobile color theme"
+                className="inline-flex items-center border border-[var(--line)] bg-[var(--surface)] p-1"
+              >
+                <button
+                  type="button"
+                  aria-pressed={theme === 'light'}
+                  onClick={() => onThemeChange('light')}
+                  className={`inline-flex min-h-[40px] items-center gap-2 px-3.5 py-2 text-[0.875rem] font-medium transition-colors duration-150 ${
+                    theme === 'light'
+                      ? 'bg-[var(--text)] text-[var(--surface)]'
+                      : 'text-[var(--text-muted)]'
+                  }`}
+                >
+                  <Sun className="h-4 w-4" aria-hidden="true" />
+                  <span>Light</span>
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={theme === 'dark'}
+                  onClick={() => onThemeChange('dark')}
+                  className={`inline-flex min-h-[40px] items-center gap-2 px-3.5 py-2 text-[0.875rem] font-medium transition-colors duration-150 ${
+                    theme === 'dark'
+                      ? 'bg-[var(--text)] text-[var(--surface)]'
+                      : 'text-[var(--text-muted)]'
+                  }`}
+                >
+                  <Moon className="h-4 w-4" aria-hidden="true" />
+                  <span>Dark</span>
+                </button>
+              </div>
+            </div>
+            <p className="mt-8 text-[0.875rem] text-[var(--text-muted)]">{SITE.roleLine}</p>
           </nav>
         </div>
       )}

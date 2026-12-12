@@ -17,6 +17,19 @@
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#f6fafe" />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('theaipro-theme');
+          var theme = t === 'dark' ? 'dark' : 'light';
+          document.documentElement.dataset.theme = theme;
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', theme === 'dark' ? '#08111c' : '#f6fafe');
+        } catch (e) {
+          document.documentElement.dataset.theme = 'light';
+        }
+      })();
+    </script>
     <link
       rel="icon"
       type="image/svg+xml"
