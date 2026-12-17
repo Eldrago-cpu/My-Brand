@@ -1,15 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { ExternalLink, Loader2, Play, RotateCcw } from 'lucide-react';
+import { ExternalLink, Play, RotateCcw } from 'lucide-react';
 import type { Project } from '../data/projects';
 import { formatAspectLabel, isPortraitAspect } from '../utils/portfolio';
-import {
-  DIRECT_STREAM_MAX_BYTES,
-  getDrivePreviewEmbedUrl,
-} from '../utils/googleDrive';
-import {
-  DriveAuthExpiredError,
-  fetchDriveVideoBlobUrl,
-} from '../services/googleDriveApi';
+import { getDrivePreviewEmbedUrl } from '../utils/googleDrive';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 
 // Coordinate desktop hover previews so at most one card video plays at a time.
@@ -28,8 +21,6 @@ interface ProjectMediaProps {
   isPreviewActive?: boolean;
   categoryLabel?: string;
   aspectOverride?: string;
-  driveAccessToken?: string | null;
-  onDriveAuthExpired?: (message?: string) => void;
 }
 
 export function ProjectMedia({
@@ -38,18 +29,10 @@ export function ProjectMedia({
   isPreviewActive = false,
   categoryLabel,
   aspectOverride,
-  driveAccessToken = null,
-  onDriveAuthExpired,
 }: ProjectMediaProps) {
   const prefersReducedMotion = useReducedMotion();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
-
-  const isDriveVideo = Boolean(project.driveFileId);
-  const preferDriveIframe =
-    isDriveVideo &&
-    (!driveAccessToken ||
-      (project.fileSizeBytes !== undefined && project.fileSizeBytes > DIRECT_STREAM_MAX_BYTES));
 
   const [inView, setInView] = useState<boolean>(mode === 'case-study');
   const [videoReady, setVideoReady] = useState(false);
@@ -59,13 +42,6 @@ export function ProjectMedia({
   );
   const [isPlayingPreview, setIsPlayingPreview] = useState(false);
   const [retryKey, setRetryKey] = useState(0);
-
-  const [drivePlaybackMode, setDrivePlaybackMode] = useState<'direct' | 'embed'>(() =>
-    preferDriveIframe ? 'embed' : 'direct',
-  );
-  const [driveBlobUrl, setDriveBlobUrl] = useState<string | null>(null);
-  const [driveLoading, setDriveLoading] = useState(false);
-  const [driveStreamError, setDriveStreamError] = useState<string | null>(null);
 
   const stillSrc = project.poster || project.thumbnail || '';
   const aspectLabel = formatAspectLabel(project.aspect);
@@ -79,68 +55,7 @@ export function ProjectMedia({
     setIsPlayingPreview(false);
     setPosterStatus(stillSrc ? 'loading' : 'error');
     setInView(mode === 'case-study');
-    setDrivePlaybackMode(preferDriveIframe ? 'embed' : 'direct');
-    setDriveStreamError(null);
-  }, [project.id, stillSrc, mode, preferDriveIframe]);
-
-  // Fetch authenticated video stream into an in-memory Blob URL for Drive videos in case-study mode.
-  useEffect(() => {
-    if (
-      mode !== 'case-study' ||
-      !project.driveFileId ||
-      drivePlaybackMode !== 'direct' ||
-      !driveAccessToken
-    ) {
-      setDriveBlobUrl(null);
-      setDriveLoading(false);
-      return;
-    }
-
-    const controller = new AbortController();
-    let activeObjectUrl: string | null = null;
-    setDriveLoading(true);
-    setDriveStreamError(null);
-    setVideoError(false);
-
-    fetchDriveVideoBlobUrl(driveAccessToken, project.driveFileId, controller.signal)
-      .then((objectUrl) => {
-        if (controller.signal.aborted) {
-          URL.revokeObjectURL(objectUrl);
-          return;
-        }
-        activeObjectUrl = objectUrl;
-        setDriveBlobUrl(objectUrl);
-        setDriveLoading(false);
-      })
-      .catch((error) => {
-        if (controller.signal.aborted) return;
-        setDriveLoading(false);
-        if (error instanceof DriveAuthExpiredError) {
-          onDriveAuthExpired?.(error.message);
-          setDrivePlaybackMode('embed');
-          return;
-        }
-        setDriveStreamError(
-          error instanceof Error ? error.message : 'Unable to stream directly from Google Drive.',
-        );
-        // Automatically fall back to Google Drive's adaptive embed player.
-        setDrivePlaybackMode('embed');
-      });
-
-    return () => {
-      controller.abort();
-      if (activeObjectUrl) {
-        URL.revokeObjectURL(activeObjectUrl);
-      }
-    };
-  }, [
-    mode,
-    project.driveFileId,
-    drivePlaybackMode,
-    driveAccessToken,
-    retryKey,
-    onDriveAuthExpired,
-  ]);
+  }, [project.id, stillSrc, mode]);
 
   useEffect(() => {
     if (mode !== 'card' || inView) return;
@@ -201,14 +116,12 @@ export function ProjectMedia({
   const handleRetryVideo = () => {
     setVideoError(false);
     setVideoReady(false);
-    setDriveStreamError(null);
     setRetryKey((k) => k + 1);
   };
 
   if (mode === 'case-study') {
     if (project.driveFileId) {
       const embedUrl = getDrivePreviewEmbedUrl(project.driveFileId);
-      const showDirectVideo = drivePlaybackMode === 'direct' && Boolean(driveBlobUrl) && !videoError;
 
       return (
         <div ref={containerRef} className="w-full">
@@ -221,93 +134,30 @@ export function ProjectMedia({
               }`}
               style={{ aspectRatio: project.aspect || '16/9' }}
             >
-              {drivePlaybackMode === 'direct' && driveLoading && (
-                <div
-                  role="status"
-                  className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center bg-[var(--surface-cinema)]"
-                >
-                  <Loader2
-                    className="h-6 w-6 animate-spin text-[var(--on-dark)]"
-                    aria-hidden="true"
-                  />
-                  <p className="text-[0.875rem] font-medium text-[var(--on-dark-muted)]">
-                    Loading video from Google Drive…
-                  </p>
-                </div>
-              )}
-
-              {showDirectVideo && driveBlobUrl && (
-                <video
-                  key={`${project.id}-blob-${retryKey}`}
-                  ref={videoRef}
-                  src={driveBlobUrl}
-                  poster={posterStatus !== 'error' && stillSrc ? stillSrc : undefined}
-                  controls
-                  playsInline
-                  preload="metadata"
-                  aria-label={`${project.title} video player`}
-                  onLoadedData={() => setVideoReady(true)}
-                  onError={() => {
-                    setVideoError(true);
-                    setDrivePlaybackMode('embed');
-                  }}
-                  className="h-full w-full object-contain bg-[var(--surface-cinema)]"
-                />
-              )}
-
-              {drivePlaybackMode === 'embed' && (
-                <iframe
-                  key={`${project.id}-embed-${retryKey}`}
-                  src={embedUrl}
-                  title={`${project.title} Google Drive video player`}
-                  allow="autoplay; fullscreen"
-                  allowFullScreen
-                  className="h-full w-full border-0 bg-[var(--surface-cinema)]"
-                />
-              )}
+              <iframe
+                key={`${project.id}-embed-${retryKey}`}
+                src={embedUrl}
+                title={`${project.title} Google Drive video player`}
+                allow="autoplay; fullscreen"
+                className="h-full w-full border-0 bg-[var(--surface-cinema)]"
+              />
             </div>
           </div>
 
           <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-[0.8125rem] text-[var(--text-muted)]">
-            <div className="flex flex-wrap items-center gap-2">
-              <span>
-                {drivePlaybackMode === 'direct'
-                  ? 'Direct Google Drive stream'
-                  : 'Google Drive adaptive player'}
-              </span>
-              {driveStreamError && (
-                <>
-                  <span aria-hidden="true">·</span>
-                  <span>Switched to Drive player</span>
-                </>
-              )}
-            </div>
+            <span>Google Drive live player</span>
 
-            <div className="flex flex-wrap items-center gap-3">
-              {driveAccessToken && (
-                <button
-                  type="button"
-                  onClick={() =>
-                    setDrivePlaybackMode((current) => (current === 'direct' ? 'embed' : 'direct'))
-                  }
-                  className="min-h-[36px] border border-[var(--line)] bg-[var(--bg)] px-3 py-1 text-[0.8125rem] font-medium text-[var(--text)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
-                >
-                  {drivePlaybackMode === 'direct' ? 'Use Drive player' : 'Use direct stream'}
-                </button>
-              )}
-
-              {project.driveWebViewLink && (
-                <a
-                  href={project.driveWebViewLink}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex min-h-[36px] items-center gap-1.5 text-[0.8125rem] font-medium text-[var(--accent)] hover:text-[var(--mark)]"
-                >
-                  <span>Open in Google Drive</span>
-                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                </a>
-              )}
-            </div>
+            {project.driveWebViewLink && (
+              <a
+                href={project.driveWebViewLink}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex min-h-[36px] items-center gap-1.5 text-[0.8125rem] font-medium text-[var(--accent)] hover:text-[var(--mark)]"
+              >
+                <span>Open in Google Drive</span>
+                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+            )}
           </div>
         </div>
       );
@@ -394,7 +244,7 @@ export function ProjectMedia({
       className="relative w-full overflow-hidden bg-[var(--surface-cinema)]"
       style={{ aspectRatio: aspectOverride || project.aspect || '16/9' }}
     >
-      {/* Crisp filmmaker corner crop brackets on hover (opacity + <=4px transform, 200ms) */}
+      {/* Crisp filmmaker corner crop brackets on hover */}
       <span
         aria-hidden="true"
         className="pointer-events-none absolute top-3 left-3 z-20 h-3.5 w-3.5 border-t-2 border-l-2 border-[var(--on-dark)] opacity-0 transition-opacity duration-200 group-hover:opacity-100"

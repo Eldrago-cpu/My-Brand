@@ -33,7 +33,9 @@ export interface Project {
   driveFolderName?: string;
   durationLabel?: string;
   modifiedTime?: string;
+  lastModifiedLabel?: string;
   fileSizeBytes?: number;
+  driveAliases?: string[];
 }
 
 export interface CategoryDefinition {
@@ -255,6 +257,7 @@ export const PROJECTS: Project[] = [
     thumbnail: 'assets/posters/video-255524.jpg',
     poster: 'assets/posters/video-255524.jpg',
     video: 'assets/videos/video-255524.mp4',
+    driveAliases: ['video_255524_1789405011360'],
     role: [],
     tools: [],
     concept: '',
@@ -430,6 +433,7 @@ export const PROJECTS: Project[] = [
     thumbnail: 'assets/posters/eediot-wrld-sat-rollout.jpg',
     poster: 'assets/posters/eediot-wrld-sat-rollout.jpg',
     video: 'assets/videos/eediot-wrld-sat-rollout.mp4',
+    driveAliases: ['Eediot Wrld S.A.T Rollout. 1'],
     role: [],
     tools: [],
     concept: '',

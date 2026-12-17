@@ -111,26 +111,54 @@ test('mapDriveFileToProject maps Drive API video objects into portfolio projects
   assert.equal(getDrivePreviewEmbedUrl(project.driveFileId!), 'https://drive.google.com/file/d/file1234567890/preview');
 });
 
-test('mergePortfolioProjects deduplicates existing archive titles in combined mode and isolates Drive mode', () => {
+test('mergePortfolioProjects deduplicates existing archive titles and driveAliases in combined mode', () => {
   const duplicateDrive = mapDriveFileToProject({
     id: 'dup1234567890',
     name: 'high-fashion.mp4',
     mimeType: 'video/mp4',
   });
+  const aliasedDrive = mapDriveFileToProject({
+    id: 'alias1234567890',
+    name: 'video_255524_1789405011360.mp4',
+    mimeType: 'video/mp4',
+  });
+  const rolloutAliasDrive = mapDriveFileToProject({
+    id: 'alias2234567890',
+    name: 'Eediot Wrld S.A.T Rollout. 1.MOV',
+    mimeType: 'video/quicktime',
+  });
   const brandNewDrive = mapDriveFileToProject({
     id: 'new1234567890',
     name: 'solstice_luxury_spot.mp4',
     mimeType: 'video/mp4',
+    lastModifiedLabel: 'Dec 12',
   });
 
-  const combined = mergePortfolioProjects(PROJECTS, [duplicateDrive, brandNewDrive], 'combined');
+  assert.equal(
+    brandNewDrive.description,
+    'Synced live from Google Drive · Updated Dec 12.',
+  );
+
+  const combined = mergePortfolioProjects(
+    PROJECTS,
+    [duplicateDrive, aliasedDrive, rolloutAliasDrive, brandNewDrive],
+    'combined',
+  );
   assert.equal(combined.newDriveCount, 1);
   assert.equal(combined.projects.length, PROJECTS.length + 1);
   assert.equal(combined.projects[0].id, 'gdrive-new1234567890');
 
-  const driveOnly = mergePortfolioProjects(PROJECTS, [duplicateDrive, brandNewDrive], 'drive');
-  assert.equal(driveOnly.projects.length, 2);
+  const driveOnly = mergePortfolioProjects(
+    PROJECTS,
+    [duplicateDrive, aliasedDrive, rolloutAliasDrive, brandNewDrive],
+    'drive',
+  );
+  assert.equal(driveOnly.projects.length, 4);
 
-  const archiveOnly = mergePortfolioProjects(PROJECTS, [duplicateDrive, brandNewDrive], 'archive');
+  const archiveOnly = mergePortfolioProjects(
+    PROJECTS,
+    [duplicateDrive, brandNewDrive],
+    'archive',
+  );
   assert.equal(archiveOnly.projects.length, PROJECTS.length);
 });

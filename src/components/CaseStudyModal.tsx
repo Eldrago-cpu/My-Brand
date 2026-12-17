@@ -16,8 +16,6 @@ interface CaseStudyModalProps {
   allProjects: Project[];
   onClose: () => void;
   onSelectProject: (project: Project) => void;
-  driveAccessToken?: string | null;
-  onDriveAuthExpired?: (message?: string) => void;
 }
 
 export function CaseStudyModal({
@@ -25,8 +23,6 @@ export function CaseStudyModal({
   allProjects,
   onClose,
   onSelectProject,
-  driveAccessToken = null,
-  onDriveAuthExpired,
 }: CaseStudyModalProps) {
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
@@ -136,12 +132,7 @@ export function CaseStudyModal({
           </p>
 
           <div className="mt-8">
-            <ProjectMedia
-              project={project}
-              mode="case-study"
-              driveAccessToken={driveAccessToken}
-              onDriveAuthExpired={onDriveAuthExpired}
-            />
+            <ProjectMedia project={project} mode="case-study" />
           </div>
 
           {visible.concept && (

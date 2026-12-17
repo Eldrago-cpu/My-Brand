@@ -122,7 +122,7 @@ export default function App() {
             </h1>
             <p className="mt-4 text-[1rem] leading-[1.65] text-[var(--text-muted)]">
               The page you requested does not exist on {SITE.brand}. Return to the main catalogue to
-              browse all 24 directed AI films and campaigns.
+              browse all directed AI films and campaigns.
             </p>
             <button
               type="button"
@@ -201,8 +201,6 @@ export default function App() {
         allProjects={activeProjects}
         onClose={handleCloseModal}
         onSelectProject={setSelectedProject}
-        driveAccessToken={driveSync.accessToken}
-        onDriveAuthExpired={driveSync.handleAuthExpired}
       />
     </div>
   );

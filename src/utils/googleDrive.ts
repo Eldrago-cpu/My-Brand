@@ -14,10 +14,12 @@ export interface DriveVideoFile {
   mimeType: string;
   size?: string;
   modifiedTime?: string;
+  lastModifiedLabel?: string;
   createdTime?: string;
   thumbnailLink?: string;
   webViewLink?: string;
   description?: string;
+  folderName?: string;
   videoMediaMetadata?: DriveVideoMediaMetadata;
   parents?: string[];
 }
@@ -29,7 +31,7 @@ export interface SavedDriveFolder {
 
 export const DEFAULT_DRIVE_FOLDER: SavedDriveFolder = {
   id: '1Wvn_OZSSOg8uqJcxEC2Kgn1z2F874sZM',
-  name: 'Shared Portfolio Folder',
+  name: 'AI GENERATED VIDEOS (By theAIpro)',
 };
 
 export function getDriveFolderUrl(folderId: string): string {
@@ -199,8 +201,9 @@ export function getDrivePreviewEmbedUrl(fileId: string): string {
  * Converts a Google Drive video file object into a portfolio Project entry.
  */
 export function mapDriveFileToProject(file: DriveVideoFile, folderName?: string): Project {
+  const effectiveFolderName = file.folderName || folderName;
   const aspect = deriveAspectFromVideoMetadata(file.videoMediaMetadata);
-  const category = inferCategoryFromDriveMeta(file.name, folderName, aspect);
+  const category = inferCategoryFromDriveMeta(file.name, effectiveFolderName, aspect);
   const title = cleanVideoTitle(file.name);
   const poster = upgradeDriveThumbnailUrl(file.thumbnailLink);
   const durationLabel = formatDuration(file.videoMediaMetadata?.durationMillis);
@@ -208,9 +211,11 @@ export function mapDriveFileToProject(file: DriveVideoFile, folderName?: string)
   const year = file.modifiedTime ? new Date(file.modifiedTime).getFullYear().toString() : undefined;
 
   const isPortrait = aspect === '9/16' || aspect === '4/5';
-  const defaultDescription = folderName
-    ? `Synced from Google Drive (${folderName}).`
-    : 'Synced directly from the connected Google Drive folder.';
+  const defaultDescription = file.lastModifiedLabel
+    ? `Synced live from Google Drive · Updated ${file.lastModifiedLabel}.`
+    : effectiveFolderName
+      ? `Synced live from Google Drive (${effectiveFolderName}).`
+      : 'Synced live from the connected Google Drive folder.';
 
   return {
     id: `gdrive-${file.id}`,
@@ -233,9 +238,10 @@ export function mapDriveFileToProject(file: DriveVideoFile, folderName?: string)
     source: 'google-drive',
     driveFileId: file.id,
     driveWebViewLink: file.webViewLink || `https://drive.google.com/file/d/${encodeURIComponent(file.id)}/view`,
-    driveFolderName: folderName,
+    driveFolderName: effectiveFolderName,
     durationLabel,
     modifiedTime: file.modifiedTime,
+    lastModifiedLabel: file.lastModifiedLabel,
     fileSizeBytes: Number.isFinite(fileSizeBytes) ? fileSizeBytes : undefined,
   };
 }
@@ -245,7 +251,7 @@ export function mapDriveFileToProject(file: DriveVideoFile, folderName?: string)
  * - 'drive': returns only videos from the connected Google Drive folder.
  * - 'archive': returns only the bundled 24 curated portfolio films.
  * - 'combined': places newly added Google Drive videos first (skipping duplicates that already exist in
- *   the curated archive by normalized filename/title) followed by the curated portfolio films.
+ *   the curated archive by normalized filename, title, or explicit alias) followed by the curated portfolio films.
  */
 export function mergePortfolioProjects(
   baseProjects: Project[],
@@ -267,6 +273,11 @@ export function mergePortfolioProjects(
       const filePart = item.video.split('/').pop() ?? '';
       if (filePart) {
         archiveKeys.add(normalizeMediaKey(filePart));
+      }
+    }
+    if (item.driveAliases) {
+      for (const alias of item.driveAliases) {
+        archiveKeys.add(normalizeMediaKey(alias));
       }
     }
   }

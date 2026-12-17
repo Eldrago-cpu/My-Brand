@@ -1,47 +1,40 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { User } from 'firebase/auth';
 import type { Project } from '../data/projects';
 import {
-  clearAccessToken,
-  googleSignIn,
-  initAuth,
-  logout,
-} from '../services/googleAuth';
-import {
-  DriveAuthExpiredError,
-  listDriveFolders,
-  syncDriveFolderVideos,
-  type DriveFolderItem,
-} from '../services/googleDriveApi';
-import {
+  DEFAULT_DRIVE_FOLDER,
   extractDriveFolderId,
+  mapDriveFileToProject,
   readAutoSyncEnabled,
   readPlaylistSourceMode,
   readSavedDriveFolder,
   saveAutoSyncEnabled,
   saveDriveFolderPreference,
   savePlaylistSourceMode,
+  type DriveVideoFile,
   type PlaylistSourceMode,
   type SavedDriveFolder,
 } from '../utils/googleDrive';
 
-export type DriveFolderTab = 'shared' | 'my-drive';
+interface PublicDriveFolderResponse {
+  folder: {
+    id: string;
+    name: string;
+  };
+  files: DriveVideoFile[];
+  subfoldersScanned: number;
+  syncedAt: string;
+  error?: string;
+}
 
-const AUTO_SYNC_INTERVAL_MS = 60_000;
+const AUTO_SYNC_INTERVAL_MS = 45_000;
 const VISIBILITY_DEBOUNCE_MS = 15_000;
 
 export function useGoogleDriveSync() {
-  const [isCheckingAuth, setIsCheckingAuth] = useState(true);
-  const [needsAuth, setNeedsAuth] = useState(true);
-  const [user, setUser] = useState<User | null>(null);
-  const [accessToken, setAccessToken] = useState<string | null>(null);
-  const [isSigningIn, setIsSigningIn] = useState(false);
-  const [authNotice, setAuthNotice] = useState<string | null>(null);
-
-  const [connectedFolder, setConnectedFolder] = useState<SavedDriveFolder | null>(() =>
-    readSavedDriveFolder(),
+  const [connectedFolder, setConnectedFolder] = useState<SavedDriveFolder>(
+    () => readSavedDriveFolder() ?? DEFAULT_DRIVE_FOLDER,
   );
   const [driveProjects, setDriveProjects] = useState<Project[]>([]);
+  const [isInitialLoading, setIsInitialLoading] = useState(true);
   const [isSyncing, setIsSyncing] = useState(false);
   const [syncError, setSyncError] = useState<string | null>(null);
   const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
@@ -51,28 +44,10 @@ export function useGoogleDriveSync() {
     readPlaylistSourceMode(),
   );
   const [autoSync, setAutoSyncState] = useState<boolean>(() => readAutoSyncEnabled());
-
-  const [folderBrowserOpen, setFolderBrowserOpen] = useState(false);
-  const [folderTab, setFolderTab] = useState<DriveFolderTab>('shared');
-  const [folderSearch, setFolderSearch] = useState('');
-  const [folders, setFolders] = useState<DriveFolderItem[]>([]);
-  const [isLoadingFolders, setIsLoadingFolders] = useState(false);
-  const [foldersError, setFoldersError] = useState<string | null>(null);
+  const [folderEditorOpen, setFolderEditorOpen] = useState(false);
 
   const lastSyncTimestampRef = useRef<number>(0);
   const syncAbortRef = useRef<AbortController | null>(null);
-  const foldersAbortRef = useRef<AbortController | null>(null);
-
-  const handleAuthExpired = useCallback((message?: string) => {
-    clearAccessToken();
-    setAccessToken(null);
-    setNeedsAuth(true);
-    setIsSyncing(false);
-    setIsLoadingFolders(false);
-    setAuthNotice(
-      message || 'Your Google Drive session expired. Sign in again to keep syncing your folder.',
-    );
-  }, []);
 
   const setSourceMode = useCallback((mode: PlaylistSourceMode) => {
     setSourceModeState(mode);
@@ -84,57 +59,11 @@ export function useGoogleDriveSync() {
     saveAutoSyncEnabled(enabled);
   }, []);
 
-  const loadFolders = useCallback(
-    async (
-      tab: DriveFolderTab,
-      search: string,
-      tokenOverride?: string | null,
-    ) => {
-      const activeToken = tokenOverride ?? accessToken;
-      if (!activeToken) return;
-
-      foldersAbortRef.current?.abort();
-      const controller = new AbortController();
-      foldersAbortRef.current = controller;
-
-      setIsLoadingFolders(true);
-      setFoldersError(null);
-      try {
-        const items = await listDriveFolders(activeToken, tab, search, controller.signal);
-        if (!controller.signal.aborted) {
-          setFolders(items);
-        }
-      } catch (error) {
-        if (controller.signal.aborted) return;
-        if (error instanceof DriveAuthExpiredError) {
-          handleAuthExpired(error.message);
-          return;
-        }
-        setFoldersError(
-          error instanceof Error ? error.message : 'Unable to load Google Drive folders.',
-        );
-      } finally {
-        if (!controller.signal.aborted) {
-          setIsLoadingFolders(false);
-        }
-      }
-    },
-    [accessToken, handleAuthExpired],
-  );
-
   const syncFolder = useCallback(
     async (
       folderId: string,
-      knownFolderName?: string,
-      tokenOverride?: string | null,
-      options?: { silent?: boolean; closeBrowserOnSuccess?: boolean },
+      options?: { silent?: boolean; forceRefresh?: boolean; closeEditorOnSuccess?: boolean },
     ): Promise<boolean> => {
-      const activeToken = tokenOverride ?? accessToken;
-      if (!activeToken) {
-        handleAuthExpired();
-        return false;
-      }
-
       syncAbortRef.current?.abort();
       const controller = new AbortController();
       syncAbortRef.current = controller;
@@ -145,209 +74,83 @@ export function useGoogleDriveSync() {
       setSyncError(null);
 
       try {
-        const result = await syncDriveFolderVideos(
-          activeToken,
-          folderId,
-          knownFolderName,
-          controller.signal,
-        );
+        const params = new URLSearchParams({ folderId });
+        if (options?.forceRefresh) {
+          params.set('refresh', '1');
+        }
+
+        const response = await fetch(`/api/drive/public-folder?${params.toString()}`, {
+          method: 'GET',
+          signal: controller.signal,
+          headers: {
+            Accept: 'application/json',
+          },
+        });
+
+        const data = (await response.json().catch(() => null)) as PublicDriveFolderResponse | null;
         if (controller.signal.aborted) return false;
 
+        if (!response.ok || !data || !Array.isArray(data.files)) {
+          throw new Error(
+            data?.error ||
+              'Could not load videos from this Google Drive folder. Ensure the folder is shared with "Anyone with the link can view".',
+          );
+        }
+
         const saved: SavedDriveFolder = {
-          id: result.folder.id,
-          name: result.folder.name,
+          id: data.folder.id,
+          name: data.folder.name || DEFAULT_DRIVE_FOLDER.name,
         };
+        const mapped = data.files.map((file) =>
+          mapDriveFileToProject(file, file.folderName || saved.name),
+        );
+
         setConnectedFolder(saved);
         saveDriveFolderPreference(saved);
-        setDriveProjects(result.projects);
-        setSubfoldersScanned(result.subfoldersScanned);
-        setLastSyncedAt(result.syncedAt);
+        setDriveProjects(mapped);
+        setSubfoldersScanned(data.subfoldersScanned || 0);
+        setLastSyncedAt(data.syncedAt);
         lastSyncTimestampRef.current = Date.now();
 
-        if (options?.closeBrowserOnSuccess) {
-          setFolderBrowserOpen(false);
+        if (options?.closeEditorOnSuccess) {
+          setFolderEditorOpen(false);
         }
         return true;
       } catch (error) {
         if (controller.signal.aborted) return false;
-        if (error instanceof DriveAuthExpiredError) {
-          handleAuthExpired(error.message);
-          return false;
-        }
         setSyncError(
-          error instanceof Error ? error.message : 'Could not sync videos from Google Drive.',
+          error instanceof Error
+            ? error.message
+            : 'Unable to sync videos from Google Drive right now.',
         );
         return false;
       } finally {
         if (!controller.signal.aborted) {
           setIsSyncing(false);
+          setIsInitialLoading(false);
         }
       }
     },
-    [accessToken, handleAuthExpired],
+    [],
   );
 
+  // Immediately sync on initial page load without requiring any sign-in.
   useEffect(() => {
-    const unsubscribe = initAuth(
-      (signedInUser, token) => {
-        setUser(signedInUser);
-        setAccessToken(token);
-        setNeedsAuth(false);
-        setIsCheckingAuth(false);
-      },
-      () => {
-        setUser(null);
-        setAccessToken(null);
-        setNeedsAuth(true);
-        setIsCheckingAuth(false);
-      },
-    );
+    void syncFolder(connectedFolder.id);
     return () => {
-      unsubscribe();
       syncAbortRef.current?.abort();
-      foldersAbortRef.current?.abort();
     };
+    // Run once on mount for the initial saved/default folder.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const handleSignIn = useCallback(async () => {
-    setIsSigningIn(true);
-    setAuthNotice(null);
-    setSyncError(null);
-
-    try {
-      const result = await googleSignIn();
-      if (!result) return;
-
-      setUser(result.user);
-      setAccessToken(result.accessToken);
-      setNeedsAuth(false);
-
-      if (connectedFolder) {
-        await syncFolder(connectedFolder.id, connectedFolder.name, result.accessToken, {
-          closeBrowserOnSuccess: true,
-        });
-      } else {
-        setFolderBrowserOpen(true);
-        await loadFolders('shared', '', result.accessToken);
-      }
-    } catch (error) {
-      const errCode = (error as { code?: string })?.code;
-      if (errCode === 'auth/popup-closed-by-user' || errCode === 'auth/cancelled-popup-request') {
-        setAuthNotice('Sign-in was cancelled. Click Sign in with Google whenever you are ready.');
-      } else if (errCode === 'auth/popup-blocked') {
-        setAuthNotice('Pop-up was blocked by your browser. Please allow pop-ups and try again.');
-      } else {
-        setAuthNotice(
-          error instanceof Error
-            ? error.message
-            : 'Could not complete Google sign-in. Please try again.',
-        );
-      }
-    } finally {
-      setIsSigningIn(false);
-    }
-  }, [connectedFolder, loadFolders, syncFolder]);
-
-  const handleSignOut = useCallback(async () => {
-    syncAbortRef.current?.abort();
-    foldersAbortRef.current?.abort();
-    await logout();
-    setUser(null);
-    setAccessToken(null);
-    setNeedsAuth(true);
-    setDriveProjects([]);
-    setFolders([]);
-    setLastSyncedAt(null);
-    setSyncError(null);
-    setFoldersError(null);
-    setFolderBrowserOpen(false);
-    setAuthNotice(null);
-  }, []);
-
-  const openFolderBrowser = useCallback(() => {
-    setFolderBrowserOpen(true);
-    if (accessToken) {
-      void loadFolders(folderTab, folderSearch, accessToken);
-    }
-  }, [accessToken, folderSearch, folderTab, loadFolders]);
-
-  const closeFolderBrowser = useCallback(() => {
-    setFolderBrowserOpen(false);
-  }, []);
-
-  const selectFolderTab = useCallback(
-    (tab: DriveFolderTab) => {
-      setFolderTab(tab);
-      if (accessToken) {
-        void loadFolders(tab, folderSearch, accessToken);
-      }
-    },
-    [accessToken, folderSearch, loadFolders],
-  );
-
-  const searchFolders = useCallback(
-    (query: string) => {
-      setFolderSearch(query);
-      if (accessToken) {
-        void loadFolders(folderTab, query, accessToken);
-      }
-    },
-    [accessToken, folderTab, loadFolders],
-  );
-
-  const selectFolder = useCallback(
-    async (folder: DriveFolderItem) => {
-      await syncFolder(folder.id, folder.name, accessToken, {
-        closeBrowserOnSuccess: true,
-      });
-    },
-    [accessToken, syncFolder],
-  );
-
-  const connectFolderByLink = useCallback(
-    async (rawLink: string): Promise<{ ok: boolean; error?: string }> => {
-      const folderId = extractDriveFolderId(rawLink);
-      if (!folderId) {
-        return {
-          ok: false,
-          error: 'Paste a valid Google Drive folder URL (for example, drive.google.com/drive/folders/...) or folder ID.',
-        };
-      }
-
-      const ok = await syncFolder(folderId, undefined, accessToken, {
-        closeBrowserOnSuccess: true,
-      });
-      return ok ? { ok: true } : { ok: false };
-    },
-    [accessToken, syncFolder],
-  );
-
-  const refreshNow = useCallback(async () => {
-    if (!connectedFolder) return;
-    await syncFolder(connectedFolder.id, connectedFolder.name, accessToken);
-  }, [accessToken, connectedFolder, syncFolder]);
-
-  const disconnectFolder = useCallback(() => {
-    syncAbortRef.current?.abort();
-    setConnectedFolder(null);
-    saveDriveFolderPreference(null);
-    setDriveProjects([]);
-    setLastSyncedAt(null);
-    setSubfoldersScanned(0);
-    setSyncError(null);
-    setFolderBrowserOpen(true);
-    if (accessToken) {
-      void loadFolders(folderTab, folderSearch, accessToken);
-    }
-  }, [accessToken, folderSearch, folderTab, loadFolders]);
-
-  // Automatic background refresh while signed in with a connected folder.
+  // Automatic background polling + tab refocus sync so Drive uploads go live automatically.
   useEffect(() => {
-    if (needsAuth || !accessToken || !connectedFolder || !autoSync) return;
+    if (!autoSync) return;
 
     const intervalId = window.setInterval(() => {
       if (document.visibilityState === 'visible') {
-        void syncFolder(connectedFolder.id, connectedFolder.name, accessToken, { silent: true });
+        void syncFolder(connectedFolder.id, { silent: true, forceRefresh: true });
       }
     }, AUTO_SYNC_INTERVAL_MS);
 
@@ -356,7 +159,7 @@ export function useGoogleDriveSync() {
         document.visibilityState === 'visible' &&
         Date.now() - lastSyncTimestampRef.current >= VISIBILITY_DEBOUNCE_MS
       ) {
-        void syncFolder(connectedFolder.id, connectedFolder.name, accessToken, { silent: true });
+        void syncFolder(connectedFolder.id, { silent: true, forceRefresh: true });
       }
     };
 
@@ -365,17 +168,43 @@ export function useGoogleDriveSync() {
       window.clearInterval(intervalId);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
-  }, [needsAuth, accessToken, connectedFolder, autoSync, syncFolder]);
+  }, [autoSync, connectedFolder.id, syncFolder]);
+
+  const refreshNow = useCallback(async () => {
+    await syncFolder(connectedFolder.id, { forceRefresh: true });
+  }, [connectedFolder.id, syncFolder]);
+
+  const connectFolderByLink = useCallback(
+    async (rawLink: string): Promise<{ ok: boolean; error?: string }> => {
+      const folderId = extractDriveFolderId(rawLink);
+      if (!folderId) {
+        return {
+          ok: false,
+          error:
+            'Paste a valid public Google Drive folder URL (drive.google.com/drive/folders/...) or folder ID.',
+        };
+      }
+
+      const ok = await syncFolder(folderId, {
+        forceRefresh: true,
+        closeEditorOnSuccess: true,
+      });
+      return ok ? { ok: true } : { ok: false };
+    },
+    [syncFolder],
+  );
+
+  const resetToDefaultFolder = useCallback(async () => {
+    await syncFolder(DEFAULT_DRIVE_FOLDER.id, {
+      forceRefresh: true,
+      closeEditorOnSuccess: true,
+    });
+  }, [syncFolder]);
 
   return {
-    isCheckingAuth,
-    needsAuth,
-    user,
-    accessToken,
-    isSigningIn,
-    authNotice,
     connectedFolder,
     driveProjects,
+    isInitialLoading,
     isSyncing,
     syncError,
     lastSyncedAt,
@@ -384,23 +213,13 @@ export function useGoogleDriveSync() {
     setSourceMode,
     autoSync,
     setAutoSync,
-    folderBrowserOpen,
-    openFolderBrowser,
-    closeFolderBrowser,
-    folderTab,
-    selectFolderTab,
-    folderSearch,
-    searchFolders,
-    folders,
-    isLoadingFolders,
-    foldersError,
-    handleSignIn,
-    handleSignOut,
-    handleAuthExpired,
-    selectFolder,
-    connectFolderByLink,
+    folderEditorOpen,
+    openFolderEditor: () => setFolderEditorOpen(true),
+    closeFolderEditor: () => setFolderEditorOpen(false),
+    toggleFolderEditor: () => setFolderEditorOpen((open) => !open),
     refreshNow,
-    disconnectFolder,
+    connectFolderByLink,
+    resetToDefaultFolder,
   };
 }
 
