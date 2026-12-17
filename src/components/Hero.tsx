@@ -12,6 +12,7 @@ import {
 import { useReducedMotion } from '../hooks/useReducedMotion';
 
 interface HeroProps {
+  projects?: Project[];
   onSelectProject: (project: Project) => void;
 }
 
@@ -23,13 +24,14 @@ const DECK_TABS: Array<{ id: CategoryId; label: string }> = [
   { id: 'social', label: 'Social' },
 ];
 
-export function Hero({ onSelectProject }: HeroProps) {
+export function Hero({ projects = PROJECTS, onSelectProject }: HeroProps) {
   const prefersReducedMotion = useReducedMotion();
   const [heroVideoFailed, setHeroVideoFailed] = useState(false);
   const [heroPosterFailed, setHeroPosterFailed] = useState(false);
 
+  const deckProjects = projects.length > 0 ? projects : PROJECTS;
   const [activeProject, setActiveProject] = useState<Project>(
-    () => getFeaturedProjectForCategory(PROJECTS, 'storytelling') ?? PROJECTS[0],
+    () => getFeaturedProjectForCategory(deckProjects, 'storytelling') ?? deckProjects[0],
   );
   const [deckPosterStatus, setDeckPosterStatus] = useState<'loading' | 'loaded' | 'error'>(
     'loading',
@@ -46,7 +48,10 @@ export function Hero({ onSelectProject }: HeroProps) {
   const showHeroPoster = !showHeroVideo && Boolean(SITE.heroPoster) && !heroPosterFailed;
 
   const activeCategory = getCategoryById(CATEGORIES, activeProject.category);
-  const activeIndex = PROJECTS.findIndex((p) => p.id === activeProject.id);
+  const activeIndex = Math.max(
+    0,
+    deckProjects.findIndex((p) => p.id === activeProject.id),
+  );
   const isPortrait = isPortraitAspect(activeProject.aspect);
 
   const switchDeckProject = (next: Project | null) => {
@@ -60,7 +65,7 @@ export function Hero({ onSelectProject }: HeroProps) {
   };
 
   const handleSelectDiscipline = (categoryId: CategoryId) => {
-    const match = getFeaturedProjectForCategory(PROJECTS, categoryId);
+    const match = getFeaturedProjectForCategory(deckProjects, categoryId);
     switchDeckProject(match);
   };
 
@@ -219,7 +224,7 @@ export function Hero({ onSelectProject }: HeroProps) {
               </div>
 
               <span className="text-[0.8125rem] font-medium text-[var(--text-muted)] tabular-nums whitespace-nowrap shrink-0">
-                <span className="text-[var(--mark)]">{activeIndex + 1}</span> / {PROJECTS.length}
+                <span className="text-[var(--mark)]">{activeIndex + 1}</span> / {deckProjects.length}
               </span>
             </div>
 
@@ -339,7 +344,7 @@ export function Hero({ onSelectProject }: HeroProps) {
                     <button
                       type="button"
                       onClick={() =>
-                        switchDeckProject(getPreviousProject(PROJECTS, activeProject.id))
+                        switchDeckProject(getPreviousProject(deckProjects, activeProject.id))
                       }
                       aria-label="Previous featured project"
                       className="inline-flex h-11 w-11 items-center justify-center border border-[var(--line-ui)] bg-[var(--surface)] text-[var(--text)] transition-colors duration-150 hover:border-[var(--text)] hover:bg-[var(--surface-sky)]"
@@ -349,7 +354,7 @@ export function Hero({ onSelectProject }: HeroProps) {
                     <button
                       type="button"
                       onClick={() =>
-                        switchDeckProject(getNextProject(PROJECTS, activeProject.id))
+                        switchDeckProject(getNextProject(deckProjects, activeProject.id))
                       }
                       aria-label="Next featured project"
                       className="inline-flex h-11 w-11 items-center justify-center border border-[var(--line-ui)] bg-[var(--surface)] text-[var(--text)] transition-colors duration-150 hover:border-[var(--text)] hover:bg-[var(--surface-sky)]"

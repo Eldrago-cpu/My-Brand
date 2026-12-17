@@ -16,6 +16,8 @@ interface CaseStudyModalProps {
   allProjects: Project[];
   onClose: () => void;
   onSelectProject: (project: Project) => void;
+  driveAccessToken?: string | null;
+  onDriveAuthExpired?: (message?: string) => void;
 }
 
 export function CaseStudyModal({
@@ -23,6 +25,8 @@ export function CaseStudyModal({
   allProjects,
   onClose,
   onSelectProject,
+  driveAccessToken = null,
+  onDriveAuthExpired,
 }: CaseStudyModalProps) {
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
@@ -102,6 +106,8 @@ export function CaseStudyModal({
                 {projectIndex + 1} of {allProjects.length}
               </span>
             )}
+            {project.source === 'google-drive' && <span>Google Drive</span>}
+            {project.durationLabel && <span className="tabular-nums">{project.durationLabel}</span>}
             {project.year && <span className="tabular-nums">{project.year}</span>}
             <span className="tabular-nums">{formatAspectLabel(project.aspect)}</span>
           </div>
@@ -130,7 +136,12 @@ export function CaseStudyModal({
           </p>
 
           <div className="mt-8">
-            <ProjectMedia project={project} mode="case-study" />
+            <ProjectMedia
+              project={project}
+              mode="case-study"
+              driveAccessToken={driveAccessToken}
+              onDriveAuthExpired={onDriveAuthExpired}
+            />
           </div>
 
           {visible.concept && (

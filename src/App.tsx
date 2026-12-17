@@ -1,8 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { IMAGES, PROJECTS, SITE, type CategoryId, type Project } from './data/projects';
 import { toggleServiceSelection, type FilterValue } from './utils/portfolio';
+import { mergePortfolioProjects } from './utils/googleDrive';
 import { useActiveSection } from './hooks/useActiveSection';
+import { useGoogleDriveSync } from './hooks/useGoogleDriveSync';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
 import { DisciplineMarquee } from './components/DisciplineMarquee';
@@ -55,6 +57,12 @@ export default function App() {
   const backgroundShellRef = useRef<HTMLDivElement | null>(null);
 
   const activeSection = useActiveSection(OBSERVED_SECTIONS, 'home');
+  const driveSync = useGoogleDriveSync();
+
+  const { projects: activeProjects, newDriveCount } = useMemo(
+    () => mergePortfolioProjects(PROJECTS, driveSync.driveProjects, driveSync.sourceMode),
+    [driveSync.driveProjects, driveSync.sourceMode],
+  );
 
   useEffect(() => {
     applyThemeToDocument(theme);
@@ -145,19 +153,22 @@ export default function App() {
         <Header activeSection={activeSection} theme={theme} onThemeChange={setTheme} />
 
         <main id="main-content">
-          <Hero onSelectProject={setSelectedProject} />
+          <Hero projects={activeProjects} onSelectProject={setSelectedProject} />
 
           <DisciplineMarquee />
 
           <WorkSection
-            projects={PROJECTS}
+            projects={activeProjects}
             activeFilter={activeFilter}
             onFilterChange={setActiveFilter}
             onSelectProject={setSelectedProject}
+            driveSync={driveSync}
+            newDriveCount={newDriveCount}
+            archiveCount={PROJECTS.length}
           />
 
           <VideoCategoriesSection
-            projects={PROJECTS}
+            projects={activeProjects}
             onSelectCategory={handleSelectCategoryFromVideos}
             onSelectProject={setSelectedProject}
           />
@@ -187,9 +198,11 @@ export default function App() {
 
       <CaseStudyModal
         project={selectedProject}
-        allProjects={PROJECTS}
+        allProjects={activeProjects}
         onClose={handleCloseModal}
         onSelectProject={setSelectedProject}
+        driveAccessToken={driveSync.accessToken}
+        onDriveAuthExpired={driveSync.handleAuthExpired}
       />
     </div>
   );

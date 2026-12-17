@@ -6,6 +6,7 @@ export type CategoryId =
   | 'social';
 
 export type ProjectLayout = 'f' | 'w' | 's' | 't' | 'h';
+export type ProjectSource = 'archive' | 'google-drive';
 
 export interface Project {
   id: string;
@@ -26,6 +27,13 @@ export interface Project {
   gallery?: string[];
   featured: boolean;
   layout?: ProjectLayout;
+  source?: ProjectSource;
+  driveFileId?: string;
+  driveWebViewLink?: string;
+  driveFolderName?: string;
+  durationLabel?: string;
+  modifiedTime?: string;
+  fileSizeBytes?: number;
 }
 
 export interface CategoryDefinition {
