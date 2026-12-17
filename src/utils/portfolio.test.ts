@@ -20,7 +20,7 @@ test('data integrity matches requirements without invented tools or extra contac
   assert.equal(CATEGORIES.length, 5);
   assert.equal(PROCESS_STAGES.length, 5);
   assert.equal(SERVICES.length, 9);
-  assert.equal(PROJECTS.length, 24);
+  assert.equal(PROJECTS.length, 29);
   assert.equal(CONTACT.email, 'dbsuagain@gmail.com');
   assert.equal(CONTACT.links.length, 2);
   assert.deepEqual(
@@ -57,27 +57,30 @@ test('every configured hero and project video and poster file exists in public/ 
 });
 
 test('filterProjects returns all projects or matching category only', () => {
-  assert.equal(filterProjects(PROJECTS, 'all').length, 24);
+  assert.equal(filterProjects(PROJECTS, 'all').length, 29);
   assert.equal(filterProjects(PROJECTS, 'fashion').length, 5);
-  assert.equal(filterProjects(PROJECTS, 'commercials').length, 5);
-  assert.equal(filterProjects(PROJECTS, 'storytelling').length, 4);
-  assert.equal(filterProjects(PROJECTS, 'ugc').length, 6);
+  assert.equal(filterProjects(PROJECTS, 'commercials').length, 7);
+  assert.equal(filterProjects(PROJECTS, 'storytelling').length, 6);
+  assert.equal(filterProjects(PROJECTS, 'ugc').length, 7);
   assert.equal(filterProjects(PROJECTS, 'social').length, 4);
 });
 
 test('getFeaturedProjectForCategory picks featured or first match per category', () => {
   assert.equal(getFeaturedProjectForCategory(PROJECTS, 'storytelling')?.id, 'my-movie-3');
   assert.equal(getFeaturedProjectForCategory(PROJECTS, 'fashion')?.id, 'high-fashion');
-  assert.equal(getFeaturedProjectForCategory(PROJECTS, 'commercials')?.id, 'healthcare-ai');
+  assert.equal(
+    getFeaturedProjectForCategory(PROJECTS, 'commercials')?.id,
+    'theaipro-street-commercial',
+  );
 });
 
 test('getCategoryCounts tallies each category accurately', () => {
   const counts = getCategoryCounts(PROJECTS, CATEGORIES);
-  assert.equal(counts.all, 24);
-  assert.equal(counts.commercials, 5);
+  assert.equal(counts.all, 29);
+  assert.equal(counts.commercials, 7);
   assert.equal(counts.fashion, 5);
-  assert.equal(counts.storytelling, 4);
-  assert.equal(counts.ugc, 6);
+  assert.equal(counts.storytelling, 6);
+  assert.equal(counts.ugc, 7);
   assert.equal(counts.social, 4);
 });
 

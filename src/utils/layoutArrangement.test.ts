@@ -2,7 +2,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CATEGORIES, PROJECTS, type Project } from '../data/projects';
 import { filterProjects, isPortraitAspect } from './portfolio';
-import { mapDriveFileToProject } from './googleDrive';
 import {
   arrangeEditorialSections,
   buildBalancedRows,
@@ -10,7 +9,7 @@ import {
   chunkWidescreenRows,
 } from './layoutArrangement';
 
-function makeDummyProject(id: string, aspect: string, source?: 'google-drive'): Project {
+function makeDummyProject(id: string, aspect: string): Project {
   return {
     id,
     title: `Film ${id}`,
@@ -21,7 +20,6 @@ function makeDummyProject(id: string, aspect: string, source?: 'google-drive'): 
     role: [],
     tools: [],
     featured: false,
-    source,
   };
 }
 
@@ -32,7 +30,6 @@ test('chunkPortraitRows arranges every count from 1 to 10 with zero lost items o
     const flattened = rows.flatMap((row) => row.items);
     assert.equal(flattened.length, count, `Count ${count} should preserve all items`);
 
-    // Verify specific optimal shapes
     if (count === 4) {
       assert.deepEqual(
         rows.map((r) => r.kind),
@@ -61,7 +58,7 @@ test('chunkPortraitRows arranges every count from 1 to 10 with zero lost items o
 });
 
 test('chunkWidescreenRows produces only featured-split and widescreen-pair rows with zero orphan half-rows', () => {
-  for (let count = 1; count <= 7; count += 1) {
+  for (let count = 1; count <= 8; count += 1) {
     const items = Array.from({ length: count }, (_, i) => makeDummyProject(`w${i}`, '16/9'));
     const rows = chunkWidescreenRows(items, 'test', true);
     const flattened = rows.flatMap((row) => row.items);
@@ -100,20 +97,34 @@ test('buildBalancedRows never mixes portrait and widescreen films inside the sam
   }
 });
 
-test('arrangeEditorialSections arranges All and every category filter of PROJECTS cleanly', () => {
+test('arrangeEditorialSections arranges All and every category filter of all 29 saved PROJECTS cleanly', () => {
   const filters = ['all', ...CATEGORIES.map((c) => c.id)] as const;
 
   for (const filter of filters) {
     const visible = filterProjects(PROJECTS, filter);
     const sections = arrangeEditorialSections(visible, { isFiltered: filter !== 'all' });
-    const flattened = sections.flatMap((s) => s.rows.flatMap((r) => r.items));
+    assert.equal(sections.length, 1);
+    const flattened = sections[0].rows.flatMap((r) => r.items);
     assert.equal(flattened.length, visible.length, `Filter ${filter} should keep every project`);
 
-    // Fashion & Commercials each have 1 widescreen + 4 portrait -> featured-split + portrait-quad
-    if (filter === 'fashion' || filter === 'commercials') {
+    if (filter === 'fashion') {
       assert.deepEqual(
         sections[0].rows.map((r) => r.kind),
         ['featured-split', 'portrait-quad'],
+      );
+    }
+    if (filter === 'commercials') {
+      // 2 widescreen + 5 portrait -> widescreen-pair + portrait-trio + portrait-pair
+      assert.deepEqual(
+        sections[0].rows.map((r) => r.kind),
+        ['widescreen-pair', 'portrait-trio', 'portrait-pair'],
+      );
+    }
+    if (filter === 'ugc') {
+      // 7 portrait -> portrait-trio + portrait-quad
+      assert.deepEqual(
+        sections[0].rows.map((r) => r.kind),
+        ['portrait-trio', 'portrait-quad'],
       );
     }
     if (filter === 'social') {
@@ -123,27 +134,4 @@ test('arrangeEditorialSections arranges All and every category filter of PROJECT
       );
     }
   }
-});
-
-test('arrangeEditorialSections separates newly synced Google Drive videos into a clean top band in combined view', () => {
-  const driveVideo = mapDriveFileToProject(
-    {
-      id: 'drive-vid-1',
-      name: 'New Campaign Spot.mp4',
-      mimeType: 'video/mp4',
-      videoMediaMetadata: { width: 1080, height: 1920, durationMillis: '28000' },
-    },
-    'Shared Portfolio Folder',
-  );
-
-  const sections = arrangeEditorialSections([driveVideo, ...PROJECTS], {
-    isFiltered: false,
-    driveFolderName: 'Shared Portfolio Folder',
-  });
-
-  assert.equal(sections.length, 2);
-  assert.equal(sections[0].id, 'drive');
-  assert.equal(sections[0].rows[0].kind, 'portrait-feature');
-  assert.equal(sections[1].id, 'catalog');
-  assert.equal(sections[1].rows.flatMap((r) => r.items).length, PROJECTS.length);
 });

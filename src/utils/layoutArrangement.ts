@@ -16,7 +16,7 @@ export interface EditorialRow {
 }
 
 export interface EditorialSectionGroup {
-  id: 'drive' | 'catalog';
+  id: 'catalog';
   heading?: string;
   subtitle?: string;
   rows: EditorialRow[];
@@ -192,52 +192,18 @@ export function buildBalancedRows(
 }
 
 /**
- * Groups visible projects into clean editorial sections.
- * When viewing a mix of newly synced Google Drive videos alongside the curated archive,
- * Google Drive additions get a dedicated top showcase block so new uploads stand out cleanly
- * without breaking the rhythm of the curated portfolio below.
+ * Groups visible projects into balanced editorial rows with zero orphan holes.
  */
 export function arrangeEditorialSections(
   visibleProjects: Project[],
-  options: { isFiltered: boolean; driveFolderName?: string },
+  options: { isFiltered: boolean },
 ): EditorialSectionGroup[] {
   if (visibleProjects.length === 0) return [];
 
-  const driveItems = visibleProjects.filter((p) => p.source === 'google-drive');
-  const archiveItems = visibleProjects.filter((p) => p.source !== 'google-drive');
-
-  // If all items are from Drive or all items are from Archive, render one unified arranged showcase.
-  if (driveItems.length === 0 || archiveItems.length === 0) {
-    return [
-      {
-        id: driveItems.length > 0 ? 'drive' : 'catalog',
-        rows: buildBalancedRows(visibleProjects, {
-          keyPrefix: driveItems.length > 0 ? 'drive' : 'catalog',
-          weave: !options.isFiltered,
-        }),
-      },
-    ];
-  }
-
-  // Combined view: show newly synced Google Drive videos in their own clean top band,
-  // followed by the curated archive below.
   return [
     {
-      id: 'drive',
-      heading: options.driveFolderName
-        ? `From ${options.driveFolderName}`
-        : 'Synced from Google Drive',
-      subtitle: `${driveItems.length} ${driveItems.length === 1 ? 'new video' : 'new videos'} added automatically`,
-      rows: buildBalancedRows(driveItems, {
-        keyPrefix: 'drive',
-        weave: true,
-      }),
-    },
-    {
       id: 'catalog',
-      heading: 'Curated portfolio',
-      subtitle: `${archiveItems.length} ${archiveItems.length === 1 ? 'film' : 'films'}`,
-      rows: buildBalancedRows(archiveItems, {
+      rows: buildBalancedRows(visibleProjects, {
         keyPrefix: 'catalog',
         weave: !options.isFiltered,
       }),

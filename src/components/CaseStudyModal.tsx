@@ -102,8 +102,6 @@ export function CaseStudyModal({
                 {projectIndex + 1} of {allProjects.length}
               </span>
             )}
-            {project.source === 'google-drive' && <span>Google Drive</span>}
-            {project.durationLabel && <span className="tabular-nums">{project.durationLabel}</span>}
             {project.year && <span className="tabular-nums">{project.year}</span>}
             <span className="tabular-nums">{formatAspectLabel(project.aspect)}</span>
           </div>

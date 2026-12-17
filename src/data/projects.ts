@@ -6,7 +6,6 @@ export type CategoryId =
   | 'social';
 
 export type ProjectLayout = 'f' | 'w' | 's' | 't' | 'h';
-export type ProjectSource = 'archive' | 'google-drive';
 
 export interface Project {
   id: string;
@@ -27,15 +26,6 @@ export interface Project {
   gallery?: string[];
   featured: boolean;
   layout?: ProjectLayout;
-  source?: ProjectSource;
-  driveFileId?: string;
-  driveWebViewLink?: string;
-  driveFolderName?: string;
-  durationLabel?: string;
-  modifiedTime?: string;
-  lastModifiedLabel?: string;
-  fileSizeBytes?: number;
-  driveAliases?: string[];
 }
 
 export interface CategoryDefinition {
@@ -147,7 +137,7 @@ export const CATEGORIES: CategoryDefinition[] = [
    empty until real project details are provided; empty sections auto-hide.
    ===================================================================== */
 export const PROJECTS: Project[] = [
-  // Row 1 (12): Featured Storytelling Split Card
+  // Featured Storytelling & New Brand Commercials
   {
     id: 'my-movie-3',
     title: 'My Movie 3',
@@ -167,6 +157,106 @@ export const PROJECTS: Project[] = [
     process: [],
     gallery: [],
     featured: true,
+  },
+  {
+    id: 'theaipro-street-commercial',
+    title: 'TheAIpro — Street Commercial',
+    category: 'commercials',
+    type: 'video',
+    aspect: '16/9',
+    layout: 'f',
+    description:
+      'Cinematic street-level brand commercial filmed in warm Lagos daylight.',
+    thumbnail: 'assets/posters/ad-shot-dec-8.jpg',
+    poster: 'assets/posters/ad-shot-dec-8.jpg',
+    video: 'assets/videos/ad-shot-dec-8.mp4',
+    role: [],
+    tools: [],
+    concept: '',
+    direction: '',
+    process: [],
+    gallery: [],
+    featured: true,
+  },
+  {
+    id: 'behind-the-lens',
+    title: 'Behind the Lens',
+    category: 'storytelling',
+    type: 'video',
+    aspect: '9/16',
+    layout: 't',
+    description:
+      'Vertical AI production reel pairing cinema camera craft with generative night scenes.',
+    thumbnail: 'assets/posters/1212.jpg',
+    poster: 'assets/posters/1212.jpg',
+    video: 'assets/videos/1212.mp4',
+    role: [],
+    tools: [],
+    concept: '',
+    direction: '',
+    process: [],
+    gallery: [],
+    featured: false,
+  },
+  {
+    id: 'luxury-fragrance-spot',
+    title: 'Luxury Fragrance Spot',
+    category: 'commercials',
+    type: 'video',
+    aspect: '9/16',
+    layout: 't',
+    description:
+      'Vertical luxury perfume commercial with moody studio lighting and editorial product focus.',
+    thumbnail: 'assets/posters/adddddd.jpg',
+    poster: 'assets/posters/adddddd.jpg',
+    video: 'assets/videos/adddddd.mp4',
+    role: [],
+    tools: [],
+    concept: '',
+    direction: '',
+    process: [],
+    gallery: [],
+    featured: false,
+  },
+  {
+    id: 'digital-identity-showcase',
+    title: 'Digital Identity Showcase',
+    category: 'ugc',
+    type: 'video',
+    aspect: '9/16',
+    layout: 't',
+    description:
+      'Vertical showcase of consistent AI character identities displayed across gallery portraits.',
+    thumbnail: 'assets/posters/fuull.jpg',
+    poster: 'assets/posters/fuull.jpg',
+    video: 'assets/videos/fuull.mp4',
+    role: [],
+    tools: [],
+    concept: '',
+    direction: '',
+    process: [],
+    gallery: [],
+    featured: false,
+  },
+  {
+    id: 'movie-unfinished',
+    title: 'Movie [Unfinished]',
+    category: 'storytelling',
+    type: 'video',
+    aspect: '16/9',
+    layout: 'h',
+    description:
+      'Dialogue-driven AI short film scene with character acting and warm interior cinematography.',
+    thumbnail: 'assets/posters/movie-unfinished.jpg',
+    poster: 'assets/posters/movie-unfinished.jpg',
+    video: 'assets/videos/movie-unfinished.mp4',
+    role: [],
+    tools: [],
+    concept: '',
+    direction: '',
+    process: [],
+    gallery: [],
+    featured: false,
   },
   // Row 2 (4+4+4): Fashion Trio
   {
@@ -257,7 +347,6 @@ export const PROJECTS: Project[] = [
     thumbnail: 'assets/posters/video-255524.jpg',
     poster: 'assets/posters/video-255524.jpg',
     video: 'assets/videos/video-255524.mp4',
-    driveAliases: ['video_255524_1789405011360'],
     role: [],
     tools: [],
     concept: '',
@@ -433,7 +522,6 @@ export const PROJECTS: Project[] = [
     thumbnail: 'assets/posters/eediot-wrld-sat-rollout.jpg',
     poster: 'assets/posters/eediot-wrld-sat-rollout.jpg',
     video: 'assets/videos/eediot-wrld-sat-rollout.mp4',
-    driveAliases: ['Eediot Wrld S.A.T Rollout. 1'],
     role: [],
     tools: [],
     concept: '',

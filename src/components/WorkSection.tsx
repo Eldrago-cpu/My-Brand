@@ -15,17 +15,12 @@ import {
   type EditorialRow,
 } from '../utils/layoutArrangement';
 import { ProjectMedia } from './ProjectMedia';
-import { DriveSyncPanel } from './DriveSyncPanel';
-import type { GoogleDriveSyncState } from '../hooks/useGoogleDriveSync';
 
 interface WorkSectionProps {
   projects: Project[];
   activeFilter: FilterValue;
   onFilterChange: (filter: FilterValue) => void;
   onSelectProject: (project: Project) => void;
-  driveSync: GoogleDriveSyncState;
-  newDriveCount: number;
-  archiveCount: number;
 }
 
 export function WorkSection({
@@ -33,9 +28,6 @@ export function WorkSection({
   activeFilter,
   onFilterChange,
   onSelectProject,
-  driveSync,
-  newDriveCount,
-  archiveCount,
 }: WorkSectionProps) {
   const [hoveredProjectId, setHoveredProjectId] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<WorkViewMode>('grid');
@@ -49,12 +41,8 @@ export function WorkSection({
   const isFiltered = activeFilter !== 'all';
 
   const editorialSections = useMemo(
-    () =>
-      arrangeEditorialSections(visibleProjects, {
-        isFiltered,
-        driveFolderName: driveSync.connectedFolder?.name,
-      }),
-    [visibleProjects, isFiltered, driveSync.connectedFolder?.name],
+    () => arrangeEditorialSections(visibleProjects, { isFiltered }),
+    [visibleProjects, isFiltered],
   );
 
   const activeIndexProject =
@@ -112,14 +100,9 @@ export function WorkSection({
             <div className="flex items-baseline justify-between gap-3">
               <span className="text-[0.8125rem] font-medium text-[var(--text-muted)] truncate">
                 {categoryShort}
-                {project.source === 'google-drive' && (
-                  <span className="text-[var(--accent)]"> · Google Drive</span>
-                )}
               </span>
               <span className="text-[0.8125rem] font-medium text-[var(--text-muted)] tabular-nums shrink-0">
-                {project.durationLabel
-                  ? `${project.durationLabel} · ${formatAspectLabel(project.aspect)}`
-                  : formatAspectLabel(project.aspect)}
+                {formatAspectLabel(project.aspect)}
               </span>
             </div>
 
@@ -170,13 +153,8 @@ export function WorkSection({
                   <div>
                     <p className="text-[0.875rem] font-medium text-[var(--text-muted)]">
                       <span>{categoryShort}</span>
-                      {project.source === 'google-drive' && (
-                        <span className="text-[var(--accent)]"> · Google Drive</span>
-                      )}
                       <span className="ml-2.5 tabular-nums">
-                        {project.durationLabel
-                          ? `${project.durationLabel} · ${formatAspectLabel(project.aspect)}`
-                          : formatAspectLabel(project.aspect)}
+                        {formatAspectLabel(project.aspect)}
                       </span>
                     </p>
 
@@ -262,13 +240,8 @@ export function WorkSection({
                     <div>
                       <p className="text-[0.8125rem] font-medium text-[var(--text-muted)]">
                         <span>{categoryShort}</span>
-                        {project.source === 'google-drive' && (
-                          <span className="text-[var(--accent)]"> · Google Drive</span>
-                        )}
                         <span className="ml-2 tabular-nums">
-                          {project.durationLabel
-                            ? `${project.durationLabel} · ${formatAspectLabel(project.aspect)}`
-                            : formatAspectLabel(project.aspect)}
+                          {formatAspectLabel(project.aspect)}
                         </span>
                       </p>
 
@@ -326,13 +299,8 @@ export function WorkSection({
                   <div>
                     <p className="text-[0.875rem] font-medium text-[var(--text-muted)]">
                       <span>{categoryShort}</span>
-                      {project.source === 'google-drive' && (
-                        <span className="text-[var(--accent)]"> · Google Drive</span>
-                      )}
                       <span className="ml-2.5 tabular-nums">
-                        {project.durationLabel
-                          ? `${project.durationLabel} · ${formatAspectLabel(project.aspect)}`
-                          : formatAspectLabel(project.aspect)}
+                        {formatAspectLabel(project.aspect)}
                       </span>
                     </p>
 
@@ -399,14 +367,8 @@ export function WorkSection({
           {visibleProjects.length === 1 ? 'project' : 'projects'} in {activeFilterLabel}.
         </p>
 
-        <DriveSyncPanel
-          sync={driveSync}
-          newDriveCount={newDriveCount}
-          archiveCount={archiveCount}
-        />
-
         {/* Filter Bar + Layout Switcher */}
-        <div className="mt-8 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="mt-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div
             role="group"
             aria-label="Filter projects by category"
@@ -538,9 +500,6 @@ export function WorkSection({
                     <div className="flex items-center gap-5 shrink-0">
                       <span className="hidden sm:inline text-[0.8125rem] font-medium text-[var(--text-muted)]">
                         {category?.shortLabel ?? 'Film'}
-                        {project.source === 'google-drive' && (
-                          <span className="text-[var(--accent)]"> · Drive</span>
-                        )}
                       </span>
                       <span className="hidden sm:inline text-[0.8125rem] font-medium text-[var(--text-muted)] tabular-nums">
                         {formatAspectLabel(project.aspect)}

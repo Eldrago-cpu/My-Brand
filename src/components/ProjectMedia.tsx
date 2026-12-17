@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { ExternalLink, Play, RotateCcw } from 'lucide-react';
+import { Play, RotateCcw } from 'lucide-react';
 import type { Project } from '../data/projects';
 import { formatAspectLabel, isPortraitAspect } from '../utils/portfolio';
-import { getDrivePreviewEmbedUrl } from '../utils/googleDrive';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 
 // Coordinate desktop hover previews so at most one card video plays at a time.
@@ -120,49 +119,6 @@ export function ProjectMedia({
   };
 
   if (mode === 'case-study') {
-    if (project.driveFileId) {
-      const embedUrl = getDrivePreviewEmbedUrl(project.driveFileId);
-
-      return (
-        <div ref={containerRef} className="w-full">
-          <div className="w-full bg-[var(--surface-cinema)] flex items-center justify-center overflow-hidden">
-            <div
-              className={`relative w-full overflow-hidden bg-[var(--surface-cinema)] ${
-                portrait
-                  ? 'max-w-[320px] sm:max-w-[360px] mx-auto my-4 sm:my-5'
-                  : 'w-full max-h-[64svh]'
-              }`}
-              style={{ aspectRatio: project.aspect || '16/9' }}
-            >
-              <iframe
-                key={`${project.id}-embed-${retryKey}`}
-                src={embedUrl}
-                title={`${project.title} Google Drive video player`}
-                allow="autoplay; fullscreen"
-                className="h-full w-full border-0 bg-[var(--surface-cinema)]"
-              />
-            </div>
-          </div>
-
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-[0.8125rem] text-[var(--text-muted)]">
-            <span>Google Drive live player</span>
-
-            {project.driveWebViewLink && (
-              <a
-                href={project.driveWebViewLink}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex min-h-[36px] items-center gap-1.5 text-[0.8125rem] font-medium text-[var(--accent)] hover:text-[var(--mark)]"
-              >
-                <span>Open in Google Drive</span>
-                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-              </a>
-            )}
-          </div>
-        </div>
-      );
-    }
-
     const showFallback = !project.video || videoError;
 
     return (
